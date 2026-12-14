@@ -1,6 +1,7 @@
 from urllib.parse import urlsplit
 
 import httpx
+from pydantic import ValidationError
 
 from app.models.schemas import EvidenceSource
 
@@ -32,27 +33,49 @@ class SerperSearchClient:
         except (httpx.HTTPError, ValueError) as exc:
             raise SearchProviderError("Search provider request failed.") from exc
 
+        if not isinstance(payload, dict):
+            raise SearchProviderError("Search provider returned an invalid response.")
+
+        organic_results = payload.get("organic", [])
+        if not isinstance(organic_results, list):
+            return []
+
         sources: list[EvidenceSource] = []
-        for item in payload.get("organic", [])[:limit]:
+        for item in organic_results[:limit]:
+            if not isinstance(item, dict):
+                continue
+
             url = item.get("link")
             title = item.get("title")
             snippet = item.get("snippet", "")
+            published_date = item.get("date")
 
             if not isinstance(url, str) or not isinstance(title, str):
                 continue
-            parsed = urlsplit(url)
+            if not isinstance(snippet, str):
+                snippet = ""
+            if not isinstance(published_date, str):
+                published_date = None
+
+            try:
+                parsed = urlsplit(url)
+            except ValueError:
+                continue
             if parsed.scheme not in {"http", "https"} or not parsed.hostname:
                 continue
             if parsed.username or parsed.password:
                 continue
 
-            sources.append(
-                EvidenceSource(
-                    title=title[:300],
-                    url=url,
-                    snippet=snippet[:1500] if isinstance(snippet, str) else "",
-                    published_date=item.get("date"),
+            try:
+                sources.append(
+                    EvidenceSource(
+                        title=title[:300],
+                        url=url,
+                        snippet=snippet[:1500],
+                        published_date=published_date,
+                    )
                 )
-            )
+            except ValidationError:
+                continue
 
         return sources
