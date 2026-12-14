@@ -29,10 +29,22 @@ class Settings(BaseSettings):
         for origin in (part.strip() for part in value.split(",")):
             if not origin:
                 continue
-            parsed = urlsplit(origin)
+            try:
+                parsed = urlsplit(origin)
+                hostname = parsed.hostname
+                # Accessing .port also validates malformed and out-of-range ports.
+                parsed.port
+            except ValueError as exc:
+                raise ValueError(
+                    "CORS entries must be valid explicit HTTP(S) origins."
+                ) from exc
+
             if (
                 parsed.scheme not in {"http", "https"}
                 or not parsed.netloc
+                or not hostname
+                or "*" in hostname
+                or parsed.netloc.endswith(":")
                 or parsed.path not in {"", "/"}
                 or parsed.query
                 or parsed.fragment
