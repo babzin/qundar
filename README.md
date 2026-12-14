@@ -33,11 +33,12 @@ The implementation branch now contains an initial FastAPI application and a limi
 - Directional verdict safeguards requiring matching assessments from at least two distinct hostnames
 - An insufficient-evidence response when search, source attribution or source diversity is inadequate
 - Unit tests for endpoints, evidence attribution, search-result filtering, source diversity and CORS settings
+- Bounded Anthropic request timeouts and retry settings
 - A non-root Docker image definition and a GitHub Actions workflow that runs tests and builds the container
 
 The verification flow searches public result snippets through Serper and asks Anthropic to assess those snippets. It checks that model-referenced URLs were actually retrieved and applies conservative source-diversity checks before returning a directional verdict. Provider credentials and a model name must be configured through environment variables.
 
-This is a limited snippet-based assessment, not full-article verification. Different hostnames do not prove independent ownership or reporting. Submitted claims and retrieved snippets are sent to the configured Serper and Anthropic providers; do not submit confidential information. Database persistence, authentication, user history, full-text source extraction, frontend and browser extension are not implemented yet. Backend tests have passed in GitHub Actions. The latest Docker build and live provider integration are not yet confirmed.
+This is a limited snippet-based assessment, not full-article verification. Different hostnames do not prove independent ownership or reporting. Submitted claims and retrieved snippets are sent to the configured Serper and Anthropic providers; do not submit confidential information. Database persistence, authentication, user history, full-text source extraction, frontend and browser extension are not implemented yet. All 16 backend tests and the Docker image build have passed in GitHub Actions. Live Serper/Anthropic provider integration has not yet been tested with real credentials.
 
 This remains an incomplete MVP build, not a production service. Do not rely on it for consequential decisions.
 
