@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from app.models.schemas import (
     EvidenceResult,
     ModelAssessment,
@@ -8,6 +10,8 @@ from app.services.serper_client import SerperSearchClient
 
 
 class VerificationService:
+    MIN_HOSTS_FOR_DIRECTIONAL_VERDICT = 2
+
     def __init__(
         self,
         search_client: SerperSearchClient,
@@ -16,20 +20,44 @@ class VerificationService:
         self.search_client = search_client
         self.assessor = assessor
 
+    @staticmethod
+    def _host(url: str) -> str | None:
+        try:
+            host = urlsplit(url).hostname
+        except ValueError:
+            return None
+        if not host:
+            return None
+        return host.lower().removeprefix("www.")
+
+    @staticmethod
+    def _insufficient_response(
+        claim: str,
+        evidence: list[EvidenceResult],
+        limitations: list[str],
+        summary: str,
+    ) -> VerifyResponse:
+        return VerifyResponse(
+            claim=claim,
+            verdict="insufficient_evidence",
+            confidence=0.0,
+            summary=summary,
+            evidence=evidence,
+            limitations=limitations,
+        )
+
     async def verify(self, claim: str) -> VerifyResponse:
         sources = await self.search_client.search(claim, limit=5)
 
         if not sources:
-            return VerifyResponse(
+            return self._insufficient_response(
                 claim=claim,
-                verdict="insufficient_evidence",
-                confidence=0.0,
-                summary="No usable search results were found for this claim.",
                 evidence=[],
                 limitations=[
                     "No source snippets were available to assess.",
                     "This result is not a determination that the claim is false.",
                 ],
+                summary="No usable search results were found for this claim.",
             )
 
         assessment: ModelAssessment = await self.assessor.assess(claim, sources)
@@ -61,18 +89,72 @@ class VerificationService:
         limitations.append(
             "Assessment is based on search-result snippets, not full article text."
         )
+        limitations.append(
+            "Different hostnames are not proof of independent ownership or reporting."
+        )
 
         if not assessments_by_url:
-            return VerifyResponse(
-                claim=claim,
-                verdict="insufficient_evidence",
-                confidence=0.0,
-                summary=(
-                    "The assessment did not provide verifiable references to the "
-                    "retrieved sources, so no verdict is reported."
-                ),
-                evidence=evidence,
-                limitations=limitations,
+            limitations.append(
+                "The model did not provide verifiable references to retrieved sources."
+            )
+            return self._insufficient_response(
+                claim,
+                evidence,
+                limitations,
+                "The assessment could not be tied to the retrieved sources, so no verdict is reported.",
+            )
+
+        hosts_by_stance: dict[str, set[str]] = {
+            "supports": set(),
+            "contradicts": set(),
+            "context": set(),
+        }
+        for url, source_assessment in assessments_by_url.items():
+            host = self._host(url)
+            if host:
+                hosts_by_stance[source_assessment.stance].add(host)
+
+        total_assessed_hosts = set().union(*hosts_by_stance.values())
+        directional_verdict = assessment.verdict in {"supported", "contradicted"}
+
+        if directional_verdict:
+            stance = assessment.verdict
+            if len(hosts_by_stance[stance]) < self.MIN_HOSTS_FOR_DIRECTIONAL_VERDICT:
+                limitations.append(
+                    "A directional verdict requires matching evidence from at least "
+                    "two distinct source hostnames; that threshold was not met."
+                )
+                return self._insufficient_response(
+                    claim,
+                    evidence,
+                    limitations,
+                    "There is not enough source diversity to support a directional verdict.",
+                )
+
+        if assessment.verdict == "mixed":
+            has_support = bool(hosts_by_stance["supports"])
+            has_contradiction = bool(hosts_by_stance["contradicts"])
+            if not (has_support and has_contradiction):
+                limitations.append(
+                    "A mixed verdict requires both supporting and contradicting "
+                    "source assessments."
+                )
+                return self._insufficient_response(
+                    claim,
+                    evidence,
+                    limitations,
+                    "The evidence does not contain both supporting and contradicting sources.",
+                )
+
+        if len(total_assessed_hosts) < 2 and assessment.verdict != "insufficient_evidence":
+            limitations.append(
+                "The assessment did not include at least two distinct source hostnames."
+            )
+            return self._insufficient_response(
+                claim,
+                evidence,
+                limitations,
+                "The available sources are too limited to support a verdict.",
             )
 
         return VerifyResponse(
