@@ -38,9 +38,17 @@ class AssessmentProviderError(Exception):
 
 
 class AnthropicAssessor:
-    def __init__(self, api_key: str, model: str) -> None:
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        timeout_seconds: float = 30.0,
+        max_retries: int = 1,
+    ) -> None:
         self.api_key = api_key
         self.model = model
+        self.timeout_seconds = timeout_seconds
+        self.max_retries = max_retries
 
     async def assess(
         self, claim: str, sources: list[EvidenceSource]
@@ -56,7 +64,11 @@ class AnthropicAssessor:
         ]
 
         try:
-            async with anthropic.AsyncAnthropic(api_key=self.api_key) as client:
+            async with anthropic.AsyncAnthropic(
+                api_key=self.api_key,
+                timeout=self.timeout_seconds,
+                max_retries=self.max_retries,
+            ) as client:
                 response = await client.messages.create(
                     model=self.model,
                     max_tokens=1200,
