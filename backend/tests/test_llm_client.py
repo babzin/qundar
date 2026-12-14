@@ -14,6 +14,8 @@ class AnthropicAssessorTests(unittest.IsolatedAsyncioTestCase):
             '"source_assessments":[],"limitations":["Snippet-only evidence."]}'
         )
         mock_client = AsyncMock()
+        mock_client.__aenter__.return_value = mock_client
+        mock_client.__aexit__.return_value = False
         mock_client.messages.create.return_value = SimpleNamespace(
             content=[SimpleNamespace(type="text", text=payload)]
         )
