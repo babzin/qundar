@@ -32,7 +32,9 @@ The backend now has an initial FastAPI application foundation on the implementat
 - A non-root Docker image definition
 - A GitHub Actions workflow intended to run the backend tests
 
-The claim-verification endpoint, evidence discovery and assessment pipeline, persistence, authentication, frontend and browser extension are not implemented yet. The initial backend foundation has not been executed in a local environment in this review, so its tests and container build are not yet confirmed passing.
+The backend now includes an initial claim-verification endpoint that searches for public result snippets and asks an AI provider to assess those snippets. The endpoint validates that model-referenced URLs were among the retrieved results and reports when evidence is insufficient. Provider credentials and a model name must be configured through environment variables.
+
+This is a limited snippet-based assessment, not full-article verification. Database persistence, authentication, user history, full-text source extraction, frontend and browser extension are not implemented yet. The backend test suite has passed in GitHub Actions; the container build and live provider integration have not been verified.
 
 This remains an incomplete MVP build, not a production service. Do not rely on it for consequential decisions.
 
