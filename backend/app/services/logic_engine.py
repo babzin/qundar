@@ -118,7 +118,9 @@ class VerificationService:
         directional_verdict = assessment.verdict in {"supported", "contradicted"}
 
         if directional_verdict:
-            stance = assessment.verdict
+            stance = (
+                "supports" if assessment.verdict == "supported" else "contradicts"
+            )
             if len(hosts_by_stance[stance]) < self.MIN_HOSTS_FOR_DIRECTIONAL_VERDICT:
                 limitations.append(
                     "A directional verdict requires matching evidence from at least "
