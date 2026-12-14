@@ -1,3 +1,4 @@
+import json
 import unittest
 
 import httpx
@@ -53,10 +54,7 @@ class SerperSearchClientTests(unittest.IsolatedAsyncioTestCase):
         requested_counts: list[int] = []
 
         def handler(request: httpx.Request) -> httpx.Response:
-            requested_counts.append(request.read())
-            import json
-
-            requested_counts[-1] = json.loads(requested_counts[-1])["num"]
+            requested_counts.append(json.loads(request.read())["num"])
             return httpx.Response(
                 200,
                 json={
