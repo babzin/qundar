@@ -35,3 +35,6 @@ jobs:
 
       - name: Run backend tests
         run: python -m unittest discover -s tests -v
+
+      - name: Build backend container
+        run: docker build --tag qundar-api:ci .
