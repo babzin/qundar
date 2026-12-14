@@ -30,13 +30,14 @@ The implementation branch now contains an initial FastAPI application and a limi
 - Root, liveness and versioned API health endpoints
 - A claim-verification endpoint using Serper search snippets and an Anthropic assessment
 - Validation that model-referenced URLs were actually retrieved
-- An insufficient-evidence response when search or source attribution is inadequate
-- Unit tests for endpoints, evidence attribution, search-result filtering and CORS settings
-- A non-root Docker image definition and a GitHub Actions backend test workflow
+- Directional verdict safeguards requiring matching assessments from at least two distinct hostnames
+- An insufficient-evidence response when search, source attribution or source diversity is inadequate
+- Unit tests for endpoints, evidence attribution, search-result filtering, source diversity and CORS settings
+- A non-root Docker image definition and a GitHub Actions workflow that runs tests and builds the container
 
-The backend now includes an initial claim-verification endpoint that searches for public result snippets and asks an AI provider to assess those snippets. The endpoint validates that model-referenced URLs were among the retrieved results and reports when evidence is insufficient. Provider credentials and a model name must be configured through environment variables.
+The verification flow searches public result snippets through Serper and asks Anthropic to assess those snippets. It checks that model-referenced URLs were actually retrieved and applies conservative source-diversity checks before returning a directional verdict. Provider credentials and a model name must be configured through environment variables.
 
-This is a limited snippet-based assessment, not full-article verification. Submitted claims and retrieved snippets are sent to the configured Serper and Anthropic providers; do not submit confidential information. Database persistence, authentication, user history, full-text source extraction, frontend and browser extension are not implemented yet. Backend unit tests have passed in GitHub Actions; the container build and live provider integration have not been verified.
+This is a limited snippet-based assessment, not full-article verification. Different hostnames do not prove independent ownership or reporting. Submitted claims and retrieved snippets are sent to the configured Serper and Anthropic providers; do not submit confidential information. Database persistence, authentication, user history, full-text source extraction, frontend and browser extension are not implemented yet. Backend tests have passed in GitHub Actions. The latest Docker build and live provider integration are not yet confirmed.
 
 This remains an incomplete MVP build, not a production service. Do not rely on it for consequential decisions.
 
