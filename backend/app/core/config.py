@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     environment: str = "development"
     cors_origins: str = ""
+    serper_api_key: str | None = None
+    anthropic_api_key: str | None = None
+    anthropic_model: str = ""
 
     @property
     def allowed_origins(self) -> list[str]:
