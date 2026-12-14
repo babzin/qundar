@@ -17,14 +17,14 @@ These are product goals and portfolio-level descriptions. They should not be int
 
 ## Repository layout
 
-- `backend/`: planned Python API and service structure
+- `backend/`: Python FastAPI application and verification services
 - `frontend/`: planned web application structure
 - `chrome-extension/`: planned browser-extension structure
 - `docker-compose.yml`: development orchestration placeholder
 
 ## Current implementation status
 
-The implementation branch now contains an initial FastAPI application and a limited claim-verification flow:
+The repository currently contains an initial FastAPI application and a limited claim-verification flow:
 
 - Runtime configuration through environment variables and explicit CORS origin validation
 - Root, liveness and versioned API health endpoints
