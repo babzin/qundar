@@ -21,8 +21,18 @@ class SettingsTests(unittest.TestCase):
             Settings(cors_origins="https://qundar.example/untrusted-path")
 
     def test_rejects_wildcard_cors_origin(self) -> None:
+        for origin in ("*", "https://*", "https://*.qundar.example"):
+            with self.subTest(origin=origin):
+                with self.assertRaises(ValidationError):
+                    Settings(cors_origins=origin)
+
+    def test_rejects_invalid_ports(self) -> None:
         with self.assertRaises(ValidationError):
-            Settings(cors_origins="*")
+            Settings(cors_origins="https://qundar.example:99999")
+
+    def test_rejects_malformed_ipv6_origins(self) -> None:
+        with self.assertRaises(ValidationError):
+            Settings(cors_origins="https://[invalid")
 
 
 if __name__ == "__main__":
