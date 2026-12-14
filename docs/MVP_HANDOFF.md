@@ -20,10 +20,16 @@ still scaffolds.
 - Server-side checks that assessment references match URLs returned by search.
 - Conservative verdict safeguards based on assessed source hostnames.
 - Explicit insufficient-evidence responses when attribution or diversity checks fail.
-- Explicit CORS origin validation.
+- Explicit CORS origin validation, including wildcard-host and malformed-port rejection.
+- A minimal runtime dependency list containing only packages used by the current API.
 - Non-root Docker image and Docker build in GitHub Actions.
 - Automated unit tests for API behavior, configuration, search parsing, provider setup,
-  source attribution, and verdict safeguards.
+  source attribution, verdict safeguards, and bounded search result counts.
+
+GitHub Actions run [#58](https://github.com/babzin/qundar/actions/runs/49414186184)
+passed on backend commit `4e319b092d477268102e50c0045605bb5fbf392f`: all 19 backend
+tests passed and the Docker image built successfully. Provider tests use deterministic
+mocks; live Serper and Anthropic requests have not been verified with real credentials.
 
 The search client assesses result snippets, not full article contents. Hostname
 diversity is only a heuristic: separate hostnames do not prove independent
