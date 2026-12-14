@@ -12,6 +12,7 @@ class SearchProviderError(Exception):
 
 class SerperSearchClient:
     ENDPOINT = "https://google.serper.dev/search"
+    MAX_RESULTS = 10
 
     def __init__(
         self,
@@ -24,6 +25,7 @@ class SerperSearchClient:
         self.transport = transport
 
     async def search(self, claim: str, limit: int = 5) -> list[EvidenceSource]:
+        result_limit = min(max(limit, 1), self.MAX_RESULTS)
         try:
             async with httpx.AsyncClient(
                 timeout=self.timeout_seconds,
@@ -35,7 +37,7 @@ class SerperSearchClient:
                         "X-API-KEY": self.api_key,
                         "Content-Type": "application/json",
                     },
-                    json={"q": claim, "num": min(max(limit, 1), 10)},
+                    json={"q": claim, "num": result_limit},
                 )
                 response.raise_for_status()
                 payload = response.json()
@@ -50,7 +52,7 @@ class SerperSearchClient:
             return []
 
         sources: list[EvidenceSource] = []
-        for item in organic_results[:limit]:
+        for item in organic_results[:result_limit]:
             if not isinstance(item, dict):
                 continue
 
