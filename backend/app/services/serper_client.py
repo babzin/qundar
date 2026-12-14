@@ -13,13 +13,22 @@ class SearchProviderError(Exception):
 class SerperSearchClient:
     ENDPOINT = "https://google.serper.dev/search"
 
-    def __init__(self, api_key: str, timeout_seconds: float = 12.0) -> None:
+    def __init__(
+        self,
+        api_key: str,
+        timeout_seconds: float = 12.0,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
         self.api_key = api_key
         self.timeout_seconds = timeout_seconds
+        self.transport = transport
 
     async def search(self, claim: str, limit: int = 5) -> list[EvidenceSource]:
         try:
-            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+            async with httpx.AsyncClient(
+                timeout=self.timeout_seconds,
+                transport=self.transport,
+            ) as client:
                 response = await client.post(
                     self.ENDPOINT,
                     headers={
