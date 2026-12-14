@@ -1,5 +1,7 @@
 from functools import lru_cache
+from urllib.parse import urlsplit
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,9 +23,28 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = None
     anthropic_model: str = ""
 
+    @field_validator("cors_origins")
+    @classmethod
+    def validate_cors_origins(cls, value: str) -> str:
+        for origin in (part.strip() for part in value.split(",")):
+            if not origin:
+                continue
+            parsed = urlsplit(origin)
+            if (
+                parsed.scheme not in {"http", "https"}
+                or not parsed.netloc
+                or parsed.path not in {"", "/"}
+                or parsed.query
+                or parsed.fragment
+                or parsed.username
+                or parsed.password
+            ):
+                raise ValueError("CORS entries must be explicit HTTP(S) origins.")
+        return value
+
     @property
     def allowed_origins(self) -> list[str]:
-        """Parse a comma-separated origin list without enabling wildcard credentials."""
+        """Parse a comma-separated list of explicit web origins."""
         return [
             origin.strip().rstrip("/")
             for origin in self.cors_origins.split(",")
