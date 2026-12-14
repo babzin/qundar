@@ -24,17 +24,19 @@ These are product goals and portfolio-level descriptions. They should not be int
 
 ## Current implementation status
 
-The backend now has an initial FastAPI application foundation on the implementation branch:
+The implementation branch now contains an initial FastAPI application and a limited claim-verification flow:
 
-- Runtime configuration through environment variables
+- Runtime configuration through environment variables and explicit CORS origin validation
 - Root, liveness and versioned API health endpoints
-- A basic standard-library test suite using FastAPI's test client
-- A non-root Docker image definition
-- A GitHub Actions workflow intended to run the backend tests
+- A claim-verification endpoint using Serper search snippets and an Anthropic assessment
+- Validation that model-referenced URLs were actually retrieved
+- An insufficient-evidence response when search or source attribution is inadequate
+- Unit tests for endpoints, evidence attribution, search-result filtering and CORS settings
+- A non-root Docker image definition and a GitHub Actions backend test workflow
 
 The backend now includes an initial claim-verification endpoint that searches for public result snippets and asks an AI provider to assess those snippets. The endpoint validates that model-referenced URLs were among the retrieved results and reports when evidence is insufficient. Provider credentials and a model name must be configured through environment variables.
 
-This is a limited snippet-based assessment, not full-article verification. Database persistence, authentication, user history, full-text source extraction, frontend and browser extension are not implemented yet. The backend test suite has passed in GitHub Actions; the container build and live provider integration have not been verified.
+This is a limited snippet-based assessment, not full-article verification. Submitted claims and retrieved snippets are sent to the configured Serper and Anthropic providers; do not submit confidential information. Database persistence, authentication, user history, full-text source extraction, frontend and browser extension are not implemented yet. Backend unit tests have passed in GitHub Actions; the container build and live provider integration have not been verified.
 
 This remains an incomplete MVP build, not a production service. Do not rely on it for consequential decisions.
 
