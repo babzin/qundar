@@ -179,5 +179,5 @@ class QuestionAnswerService:
             status="answered",
             answer=assessment.answer,
             source_ids=valid_source_ids,
-            limitations=list(dict.fromkeys(limitations)),
+            limitations=list(dict.fromkeys(limitations))[:20],
         )
