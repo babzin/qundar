@@ -5,8 +5,7 @@ from app.models.schemas import (
     ModelAssessment,
     VerifyResponse,
 )
-from app.services.llm_client import AnthropicAssessor
-from app.services.serper_client import SerperSearchClient
+from app.services.contracts import AssessmentProvider, SearchProvider
 
 
 class VerificationService:
@@ -14,11 +13,13 @@ class VerificationService:
 
     def __init__(
         self,
-        search_client: SerperSearchClient,
-        assessor: AnthropicAssessor,
+        search_client: SearchProvider,
+        assessor: AssessmentProvider,
+        search_limit: int = 5,
     ) -> None:
         self.search_client = search_client
         self.assessor = assessor
+        self.search_limit = min(max(search_limit, 1), 10)
 
     @staticmethod
     def _host(url: str) -> str | None:
@@ -47,7 +48,7 @@ class VerificationService:
         )
 
     async def verify(self, claim: str) -> VerifyResponse:
-        sources = await self.search_client.search(claim, limit=5)
+        sources = await self.search_client.search(claim, limit=self.search_limit)
 
         if not sources:
             return self._insufficient_response(
