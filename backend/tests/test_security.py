@@ -3,7 +3,13 @@ import unittest
 
 from types import SimpleNamespace
 
-from app.core.security import InMemorySlidingWindowLimiter, acquire_investigation_slot
+from fastapi import HTTPException
+
+from app.core.security import (
+    InMemorySlidingWindowLimiter,
+    RequestBodySizeLimitMiddleware,
+    acquire_investigation_slot,
+)
 
 
 class SlidingWindowLimiterTests(unittest.IsolatedAsyncioTestCase):
@@ -58,6 +64,30 @@ class SlidingWindowLimiterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(semaphore._value, 0)
         await dependency.aclose()
         self.assertEqual(semaphore._value, 1)
+
+    async def test_streamed_request_body_limit_stops_oversized_payload(self):
+        messages = iter([
+            {"type": "http.request", "body": b"a" * 700, "more_body": True},
+            {"type": "http.request", "body": b"b" * 400, "more_body": False},
+        ])
+
+        async def receive():
+            return next(messages)
+
+        async def send(_message):
+            return None
+
+        async def downstream(_scope, downstream_receive, _send):
+            await downstream_receive()
+            await downstream_receive()
+
+        middleware = RequestBodySizeLimitMiddleware(downstream, max_bytes=1024)
+        scope = {"type": "http", "method": "POST"}
+
+        with self.assertRaises(HTTPException) as raised:
+            await middleware(scope, receive, send)
+
+        self.assertEqual(raised.exception.status_code, 413)
 
 
 if __name__ == "__main__":
