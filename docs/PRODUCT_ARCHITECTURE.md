@@ -275,3 +275,12 @@ The evidence-intelligence layer groups exact duplicates and high-similarity long
 For each accessible source, the evidence assessor returns a source stance, model-assessed source role, relevance, methodology status, concise rationale and candidate passages. Every candidate quotation is checked against the exact source text supplied to the model; invalid quotations are discarded. A supporting, contradicting or contextual stance without a valid passage is not accepted as usable evidence.
 
 Reports include publication age, retrieval/extraction limitations, duplicate relationships and explicit provider-error/inaccessible states. Metadata-only content remains visibly limited. The evidence-intelligence API does not produce an overall verdict, and source independence remains unestablished; those constraints are carried into phase 6.
+
+
+## Phase 6 implementation notes
+
+The unified investigation endpoint supports four entry paths: search question, search claim, pasted text and pasted URL. Questions produce a cited plain-language answer from assessed evidence passages. Claims extracted from text or accessible links, and direct search claims, are researched and receive a structured verdict.
+
+The verdict reasoner proposes one of the defined nuanced outcomes. A deterministic guardrail layer checks whether the evidence meets minimum requirements for that outcome: multiple distinct content groups, model-assessed primary-source role where required, contradictory/contextual evidence, and older/newer evidence for an outdated result. If safeguards fail, Qundar downgrades to insufficient evidence. These are conservative initial rules, not a calibrated truth score.
+
+Question answers and claim reports only reference source IDs present in the evidence report. Unknown references are discarded. Each investigation is bounded to three claims, five sources per claim, fifteen total research sources and a 180-second request deadline. Source independence remains explicitly unestablished.
