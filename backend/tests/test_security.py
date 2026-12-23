@@ -1,5 +1,6 @@
 import asyncio
 import unittest
+from unittest.mock import patch
 
 from types import SimpleNamespace
 
@@ -88,6 +89,21 @@ class SlidingWindowLimiterTests(unittest.IsolatedAsyncioTestCase):
             await middleware(scope, receive, send)
 
         self.assertEqual(raised.exception.status_code, 413)
+
+    async def test_saturated_investigation_capacity_returns_503(self):
+        semaphore = asyncio.Semaphore(0)
+        request = SimpleNamespace(
+            app=SimpleNamespace(
+                state=SimpleNamespace(investigation_semaphore=semaphore)
+            )
+        )
+        dependency = acquire_investigation_slot(request)
+
+        with patch("app.core.security.asyncio.wait_for", side_effect=TimeoutError):
+            with self.assertRaises(HTTPException) as raised:
+                await anext(dependency)
+
+        self.assertEqual(raised.exception.status_code, 503)
 
 
 if __name__ == "__main__":
