@@ -38,52 +38,25 @@ Public URLs are not always accessible to automated retrieval. Private, deleted, 
 
 ## Current implementation status
 
-The backend now includes the complete mocked/testable investigation workflow:
+Qundar now has a working backend investigation workflow and a minimal Next.js frontend:
 
-- POST /api/v1/investigations/prepare for input classification and claim extraction.
-- POST /api/v1/investigations/run as the unified workflow for search questions, search claims, pasted URLs and pasted text.
-- POST /api/v1/sources/retrieve for safe public URL retrieval.
-- POST /api/v1/research/search for bounded search and source retrieval.
-- POST /api/v1/evidence/analyze for source-by-source evidence assessment.
-- Public-only DNS resolution, redirect revalidation, standard-port restrictions, robots.txt enforcement, timeouts and response-size limits.
-- HTML/XHTML/plain-text extraction, source metadata, social-platform labels, content fingerprints and explicit inaccessible/metadata-only states.
-- Exact and near-duplicate detection, source-role/relevance/methodology assessment and exact-quotation validation.
-- Claim verdicts with conservative safeguards and a separate evidence-backed question-answer path.
-- Citation/source-ID validation, explicit uncertainty, partial results and per-investigation cost/time budgets.
-- Standard API errors, request IDs, baseline security headers, replaceable provider interfaces and a non-root Docker image.
+- Search questions and factual claims.
+- Paste public website and social-media links for retrieval and claim extraction where content is accessible.
+- Paste text as a fallback for inaccessible links.
+- Retrieve source content safely, with public-only DNS resolution, redirect validation, robots.txt enforcement, timeouts and response-size limits.
+- Assess supporting, contradicting and contextual evidence; detect repeated content; validate exact source quotations.
+- Produce conservative claim verdicts or cited question answers, with explicit uncertainty and limitations.
+- View source metadata, exact evidence passages, duplicate notices and inaccessible-source states.
+- Use a responsive single-screen interface with loading, error, partial and insufficient-evidence states.
 
-GitHub Actions run #90 passed 100 backend tests and built the backend Docker image: https://github.com/babzin/qundar/actions/runs/51459083132
+The frontend lives in `frontend/`. See [frontend setup](frontend/README.md) for local development and API configuration.
 
-The workflow has not been tested with live Serper or Anthropic credentials. Verdict thresholds have not been calibrated against a labelled evaluation dataset. Source independence is not established by the current deduplication system. PDF, image, video and transcript extraction are not implemented.
+GitHub Actions run #92 passed 100 backend tests, backend and frontend Docker builds, frontend TypeScript type-checking and frontend production build: https://github.com/babzin/qundar/actions/runs/51460474992
 
-The frontend remains empty. Persistence, accounts, authentication, rate limiting, end-to-end testing against live providers, deployment and monitoring remain outstanding.
+Live provider integration, verdict calibration against labelled real-world cases, browser end-to-end tests, authentication, rate limiting, persistence, monitoring and deployment remain outstanding.
 
-**Qundar is not yet a complete or production-ready product.** The unauthenticated endpoints have no rate limiting and must not be exposed publicly. Do not submit confidential information to configured external providers.
+The tracked repository still has no usable original Qundar logo, confirmed slogan or brand colour tokens. No replacement logo or slogan was created and no brand palette was invented. The frontend currently uses system colours and displays the product name as plain text; original brand assets must be integrated verbatim when supplied.
 
-## Brand preservation
+**Qundar is not yet a complete or production-ready product.** Do not expose the unauthenticated API publicly until phase 8 security and abuse controls and phase 9 deployment acceptance are complete. Do not submit confidential information to configured external providers.
 
-The existing Qundar name, slogan, logo and colour palette are to remain unchanged. Do not replace or approximate the existing brand identity during implementation.
 
-## Development plan
-
-The rebuild is organised into nine phases:
-
-1. Repository audit and architecture — complete.
-2. Core backend foundation — complete.
-3. Input and claim extraction — complete.
-4. Research and source retrieval.
-5. Evidence intelligence.
-6. Verification and reasoning.
-7. Frontend and UX.
-8. Integration, security and QA.
-9. Deployment and production readiness.
-
-See docs/PRODUCT_ARCHITECTURE.md for the detailed architecture and acceptance requirements. See docs/REPOSITORY_AUDIT.md for the inventory and known gaps.
-
-## Security and privacy
-
-Treat submitted claims, URLs, user sessions, API credentials and retrieved content as untrusted or sensitive inputs. Do not fetch arbitrary URLs until SSRF-resistant retrieval is implemented. Apply server-side validation, request limits, abuse protection, provider-cost controls and explicit retention/deletion rules before public exposure. Do not bypass platform access controls. Keep secrets out of source control and logs.
-
-## Author
-
-**Babs Ahmed** · [GitHub](https://github.com/babzin) · [LinkedIn](https://www.linkedin.com/in/babs-ahmed-581b5a270) · [X](https://x.com/Saintbabz)
