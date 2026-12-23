@@ -72,6 +72,23 @@ class InputPreparationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(result.claims), 1)
         self.assertEqual(result.claims[0].checkability, "checkable")
 
+    async def test_auto_detects_malformed_url_as_invalid_input(self) -> None:
+        service = InputPreparationService()
+        with self.assertRaises(ValueError):
+            await service.prepare(
+                InvestigationInputRequest(input="https://")
+            )
+
+    async def test_normalises_ipv6_host_without_dropping_brackets(self) -> None:
+        service = InputPreparationService()
+        result = await service.prepare(
+            InvestigationInputRequest(
+                input="https://[2001:db8::1]:443/resource",
+                input_type="url",
+            )
+        )
+        self.assertEqual(result.normalized_input, "https://[2001:db8::1]/resource")
+
     async def test_search_text_is_bounded(self) -> None:
         service = InputPreparationService(max_search_chars=20)
         with self.assertRaises(ValueError):
