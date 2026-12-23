@@ -89,7 +89,7 @@ class InvestigationOrchestrator:
                             limitations
                             + ["The submitted link did not expose enough accessible text to extract claims."]
                         )
-                    ),
+                    )[:40],
                 )
             extraction = await self.claim_extractor.extract(
                 retrieved.text,
@@ -128,7 +128,7 @@ class InvestigationOrchestrator:
                 research_question=prepared.research_question,
                 answer=answer,
                 question_evidence=evidence,
-                limitations=list(dict.fromkeys(limitations)),
+                limitations=list(dict.fromkeys(limitations))[:40],
             )
 
         if not claims:
@@ -142,7 +142,7 @@ class InvestigationOrchestrator:
                         limitations
                         + ["No checkable factual claims could be extracted from the submitted material."]
                     )
-                ),
+                )[:40],
             )
 
         claim_results: list[ClaimVerdictResult] = []
