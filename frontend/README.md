@@ -43,3 +43,14 @@ Never put Serper, Anthropic or other provider credentials in `NEXT_PUBLIC_*` var
 ## Brand constraint
 
 Do not create or replace the Qundar slogan, logo or colour palette. The current repository has no usable source logo or confirmed brand tokens. The frontend uses system colours and displays the product name as text until the original brand assets are supplied.
+
+## Browser end-to-end tests
+
+Install the Chromium browser once, then run:
+
+```bash
+npx playwright install chromium
+npm run e2e
+```
+
+The E2E suite starts a local mock API and the production Next.js server. It verifies the search page, question-answer flow, pasted-link flow and text fallback without making paid provider requests.
