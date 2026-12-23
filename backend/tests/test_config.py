@@ -38,7 +38,7 @@ class SettingsTests(unittest.TestCase):
         settings = Settings()
         self.assertEqual(settings.max_input_chars, 20000)
         self.assertEqual(settings.max_sources_per_claim, 5)
-        self.assertEqual(settings.max_claims_per_investigation, 5)
+        self.assertEqual(settings.max_claims_per_investigation, 3)
         self.assertEqual(settings.max_total_sources_per_investigation, 15)
         self.assertEqual(settings.max_redirects, 3)
 
@@ -47,6 +47,8 @@ class SettingsTests(unittest.TestCase):
             Settings(max_sources_per_claim=1000)
         with self.assertRaises(ValidationError):
             Settings(max_total_sources_per_investigation=1000)
+        with self.assertRaises(ValidationError):
+            Settings(max_claims_per_investigation=1000)
         with self.assertRaises(ValidationError):
             Settings(max_source_bytes=100_000_000)
         with self.assertRaises(ValidationError):
