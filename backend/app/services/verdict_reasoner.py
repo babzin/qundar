@@ -151,7 +151,7 @@ class VerdictReasoningService:
             supporting_source_ids=[],
             contradicting_source_ids=[],
             context_source_ids=[],
-            limitations=list(dict.fromkeys(evidence.limitations + [reason])),
+            limitations=list(dict.fromkeys(evidence.limitations + [reason]))[:30],
             evidence=evidence,
         )
 
@@ -304,6 +304,6 @@ class VerdictReasoningService:
             supporting_source_ids=supporting_ids,
             contradicting_source_ids=contradicting_ids,
             context_source_ids=context_ids,
-            limitations=list(dict.fromkeys(limitations)),
+            limitations=list(dict.fromkeys(limitations))[:30],
             evidence=evidence,
         )
