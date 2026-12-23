@@ -135,7 +135,7 @@ class QuestionAnswerService:
                         evidence.limitations
                         + ["No relevant, verifiable source passages were available."]
                     )
-                ),
+                )[:20],
             )
 
         try:
@@ -149,7 +149,7 @@ class QuestionAnswerService:
                         evidence.limitations
                         + ["The question-answer reasoning stage failed."]
                     )
-                ),
+                )[:20],
             )
 
         valid_source_ids = list(
@@ -169,7 +169,7 @@ class QuestionAnswerService:
                         limitations
                         + ["The generated answer did not reference a validated evidence source."]
                     )
-                ),
+                )[:20],
             )
 
         limitations.append(
