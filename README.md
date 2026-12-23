@@ -13,7 +13,7 @@ Qundar has two equally important ways to start an investigation:
 
 Both paths should enter the same investigation pipeline. Qundar should retrieve accessible context, identify individual checkable claims, search for supporting and contradicting evidence, assess source provenance and independence, and explain the findings in plain language.
 
-Public URLs are not always accessible to automated retrieval. Private, deleted, login-gated, blocked or unsupported content must be identified honestly. Users should be able to paste relevant text as a fallback. Qundar must never claim to have inspected content it could not access.
+Public URLs are not always accessible to automated retrieval. Private, deleted, login-gated, blocked or unsupported content must be identified honestly. Users can provide relevant text as a fallback. Qundar must never claim to have inspected content it could not access.
 
 ## Product principles
 
@@ -38,25 +38,27 @@ Public URLs are not always accessible to automated retrieval. Private, deleted, 
 
 ## Current implementation status
 
-The repository contains an initial FastAPI backend foundation:
+The repository contains an initial FastAPI backend foundation and an input-preparation endpoint:
 
 - Runtime configuration through environment variables and explicit CORS origin validation.
 - Root, liveness and versioned API health endpoints.
-- A claim-verification endpoint using Serper search snippets and an Anthropic assessment.
-- Validation that model-referenced URLs were actually returned by search.
+- A legacy claim-verification endpoint using Serper search snippets and an Anthropic assessment.
+- POST /api/v1/investigations/prepare for search, URL and pasted-text input preparation.
+- Search question/candidate-claim handling and URL validation/normalisation.
+- Provider-backed extraction of claims from pasted text, with exact-substring validation, duplicate removal and bounded output.
+- Validation that legacy model-referenced URLs were actually returned by search.
 - Conservative verdict safeguards and insufficient-evidence responses.
-- Bounded provider request timeouts and Anthropic retry settings.
 - Standard API error envelopes that avoid echoing submitted values.
 - Server-generated request IDs and baseline security response headers.
 - Validated configuration for request, source and provider resource budgets.
-- Provider interfaces that keep the verification logic independent of concrete vendor clients.
+- Provider interfaces that keep verification logic independent of concrete vendor clients.
 - A non-root Docker image and a GitHub Actions workflow that runs backend tests and builds the container.
 
-GitHub Actions run #72 passed 24 backend tests and built the backend Docker image: https://github.com/babzin/qundar/actions/runs/51454911891
+GitHub Actions run #73 passed 38 backend tests and built the backend Docker image: https://github.com/babzin/qundar/actions/runs/51455602685
 
-The current verification flow still assesses search-result snippets, not full article contents. Different hostnames do not prove independent ownership or reporting. The frontend, URL retrieval, social-platform adapters, atomic claim extraction, source deduplication, persistence, authentication, rate limiting, end-to-end testing, deployment and monitoring are not yet implemented.
+The new preparation endpoint does not fetch URLs or run a full investigation yet. The legacy verification flow still assesses search-result snippets, not full article contents. Different hostnames do not prove independent ownership or reporting. The frontend, safe URL retrieval, social-platform content adapters, full-source research, evidence deduplication, final claim-by-claim reasoning, persistence, rate limiting, end-to-end testing, deployment and monitoring are not yet implemented.
 
-**Qundar is not yet a complete or production-ready product.** The unauthenticated, un-rate-limited verification endpoint must not be exposed publicly. Claims and retrieved snippets are sent to the configured Serper and Anthropic providers; do not submit confidential information.
+**Qundar is not yet a complete or production-ready product.** The unauthenticated endpoints have no rate limiting and must not be exposed publicly. Claims and retrieved snippets are sent to configured Serper and Anthropic providers; do not submit confidential information.
 
 ## Brand preservation
 
@@ -68,7 +70,7 @@ The rebuild is organised into nine phases:
 
 1. Repository audit and architecture — complete.
 2. Core backend foundation — complete.
-3. Input and claim extraction.
+3. Input and claim extraction — complete.
 4. Research and source retrieval.
 5. Evidence intelligence.
 6. Verification and reasoning.
