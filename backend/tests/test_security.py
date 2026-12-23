@@ -1,7 +1,9 @@
 import asyncio
 import unittest
 
-from app.core.security import InMemorySlidingWindowLimiter
+from types import SimpleNamespace
+
+from app.core.security import InMemorySlidingWindowLimiter, acquire_investigation_slot
 
 
 class SlidingWindowLimiterTests(unittest.IsolatedAsyncioTestCase):
@@ -42,6 +44,20 @@ class SlidingWindowLimiterTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(first.allowed)
         self.assertFalse(second.allowed)
+
+    async def test_investigation_slot_is_released_after_request(self):
+        semaphore = asyncio.Semaphore(1)
+        request = SimpleNamespace(
+            app=SimpleNamespace(
+                state=SimpleNamespace(investigation_semaphore=semaphore)
+            )
+        )
+        dependency = acquire_investigation_slot(request)
+
+        await anext(dependency)
+        self.assertEqual(semaphore._value, 0)
+        await dependency.aclose()
+        self.assertEqual(semaphore._value, 1)
 
 
 if __name__ == "__main__":
