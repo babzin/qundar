@@ -3,13 +3,14 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.core.config import get_settings
+from app.core.security import acquire_investigation_slot, enforce_rate_limit
 from app.models.schemas import VerifyRequest, VerifyResponse
 from app.services.llm_client import AnthropicAssessor, AssessmentProviderError
 from app.services.logic_engine import VerificationService
 from app.services.serper_client import SearchProviderError, SerperSearchClient
 
 logger = logging.getLogger(__name__)
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(enforce_rate_limit), Depends(acquire_investigation_slot)])
 
 
 def get_verification_service() -> VerificationService:
