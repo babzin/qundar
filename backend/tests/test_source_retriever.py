@@ -149,6 +149,7 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
         retriever = SafeSourceRetriever(
             session_factory=FakeSessionFactory(session),
             connector_factory=lambda **kwargs: None,
+            respect_robots=False,
         )
 
         result = await retriever.fetch("https://example.com/article")
@@ -254,6 +255,55 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result.retrieval_status, "inaccessible")
         self.assertEqual(result.error_code, "unsupported_content_type")
+
+    async def test_respects_robots_disallow_rules(self) -> None:
+        robots = b"User-agent: *\\nDisallow: /private\\n"
+        session = FakeSession(
+            [FakeResponse(200, {"Content-Type": "text/plain"}, robots)]
+        )
+        retriever = SafeSourceRetriever(
+            session_factory=FakeSessionFactory(session),
+            connector_factory=lambda **kwargs: None,
+            respect_robots=True,
+        )
+
+        result = await retriever.fetch("https://example.com/private/article")
+
+        self.assertEqual(result.retrieval_status, "inaccessible")
+        self.assertEqual(result.error_code, "robots_disallowed")
+        self.assertEqual(len(session.calls), 1)
+
+    async def test_allows_fetch_when_robots_file_is_missing(self) -> None:
+        session = FakeSession(
+            [
+                FakeResponse(404, {}),
+                FakeResponse(200, {"Content-Type": "text/plain"}, b"Article body."),
+            ]
+        )
+        retriever = SafeSourceRetriever(
+            session_factory=FakeSessionFactory(session),
+            connector_factory=lambda **kwargs: None,
+            respect_robots=True,
+        )
+
+        result = await retriever.fetch("https://example.com/article")
+
+        self.assertEqual(result.retrieval_status, "retrieved")
+        self.assertEqual(len(session.calls), 2)
+
+    async def test_fails_closed_when_robots_policy_is_inaccessible(self) -> None:
+        session = FakeSession([FakeResponse(403, {})])
+        retriever = SafeSourceRetriever(
+            session_factory=FakeSessionFactory(session),
+            connector_factory=lambda **kwargs: None,
+            respect_robots=True,
+        )
+
+        result = await retriever.fetch("https://example.com/article")
+
+        self.assertEqual(result.retrieval_status, "inaccessible")
+        self.assertEqual(result.error_code, "robots_unavailable")
+        self.assertEqual(len(session.calls), 1)
 
     async def test_reports_access_restricted_without_bypassing(self) -> None:
         session = FakeSession([FakeResponse(403, {})])
