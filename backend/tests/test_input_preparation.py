@@ -72,6 +72,16 @@ class InputPreparationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(result.claims), 1)
         self.assertEqual(result.claims[0].checkability, "checkable")
 
+    async def test_rejects_urls_over_2048_characters(self) -> None:
+        service = InputPreparationService()
+        with self.assertRaises(ValueError):
+            await service.prepare(
+                InvestigationInputRequest(
+                    input="https://example.com/" + ("x" * 2050),
+                    input_type="url",
+                )
+            )
+
     async def test_auto_detects_malformed_url_as_invalid_input(self) -> None:
         service = InputPreparationService()
         with self.assertRaises(ValueError):
