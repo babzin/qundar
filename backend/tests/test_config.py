@@ -34,6 +34,20 @@ class SettingsTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             Settings(cors_origins="https://[invalid")
 
+    def test_accepts_bounded_resource_defaults(self) -> None:
+        settings = Settings()
+        self.assertEqual(settings.max_input_chars, 2000)
+        self.assertEqual(settings.max_sources_per_claim, 8)
+        self.assertEqual(settings.max_redirects, 3)
+
+    def test_rejects_unbounded_resource_configuration(self) -> None:
+        with self.assertRaises(ValidationError):
+            Settings(max_sources_per_claim=1000)
+        with self.assertRaises(ValidationError):
+            Settings(max_source_bytes=100_000_000)
+        with self.assertRaises(ValidationError):
+            Settings(max_concurrent_investigations=0)
+
 
 if __name__ == "__main__":
     unittest.main()
