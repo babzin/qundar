@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.investigations import router as investigations_router
+from app.api.v1.sources import router as sources_router
 from app.api.v1.verify import router as verify_router
 from app.core.config import get_settings
 
@@ -123,6 +124,7 @@ if settings.allowed_origins:
 
 app.include_router(verify_router, prefix="/api/v1", tags=["verification"])
 app.include_router(investigations_router, prefix="/api/v1", tags=["investigations"])
+app.include_router(sources_router, prefix="/api/v1", tags=["sources"])
 
 
 @app.get("/", tags=["system"])
