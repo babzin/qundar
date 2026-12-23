@@ -36,6 +36,20 @@ class SourceSafetyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             normalize_source_url("https://user:pass@example.com/path")
 
+    def test_rejects_whitespace_and_backslash_urls(self) -> None:
+        for url in ("https://example.com/a b", "https://example.com\\\\private"):
+            with self.subTest(url=url):
+                with self.assertRaises(ValueError):
+                    normalize_source_url(url)
+
+    def test_detects_social_platform_hosts(self) -> None:
+        from app.services.source_retriever import detect_source_platform
+
+        self.assertEqual(detect_source_platform("https://www.tiktok.com/@user/video/1"), "tiktok")
+        self.assertEqual(detect_source_platform("https://x.com/example/status/1"), "x")
+        self.assertEqual(detect_source_platform("https://www.youtube.com/watch?v=1"), "youtube")
+        self.assertEqual(detect_source_platform("https://example.com/article"), "website")
+
     def test_rejects_private_ip_url_before_network_access(self) -> None:
         with self.assertRaises(UnsafeDestinationError):
             normalize_source_url("http://127.0.0.1/private")
