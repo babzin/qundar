@@ -237,7 +237,7 @@ class EvidenceIntelligenceService:
                 methodology=assessment.methodology,
                 rationale=assessment.rationale,
                 evidence_passages=valid_passages,
-                limitations=source_limitations,
+                limitations=list(dict.fromkeys(source_limitations))[:20],
             )
 
         complete_sources = [item for item in source_results if item is not None]
@@ -268,5 +268,5 @@ class EvidenceIntelligenceService:
             relationships=deduplication.relationships,
             distinct_content_groups=distinct_groups,
             source_independence="not_established",
-            limitations=list(dict.fromkeys(limitations)),
+            limitations=list(dict.fromkeys(limitations))[:30],
         )
