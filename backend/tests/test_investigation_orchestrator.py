@@ -117,8 +117,8 @@ class FakeVerdicts:
 class FakeQuestionAnswers:
     async def answer(self, question, evidence):
         return QuestionAnswerResult(
-            status="answered" if evidence.sources else "insufficient_evidence",
-            answer="A short answer." if evidence.sources else "Insufficient evidence.",
+            status="answered",
+            answer="A short answer.",
             source_ids=[],
             limitations=[],
         )
