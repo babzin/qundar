@@ -27,7 +27,7 @@ class Settings(BaseSettings):
 
     # Central resource limits. Later retrieval/orchestration stages must consume
     # these settings rather than inventing unbounded per-request limits.
-    max_input_chars: int = Field(default=2000, ge=12, le=10000)
+    max_input_chars: int = Field(default=20000, ge=12, le=50000)
     max_claims_per_investigation: int = Field(default=8, ge=1, le=20)
     max_sources_per_claim: int = Field(default=8, ge=1, le=10)
     max_source_bytes: int = Field(default=1_000_000, ge=1024, le=5_000_000)
