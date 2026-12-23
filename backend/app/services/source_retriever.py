@@ -5,6 +5,7 @@ import re
 import socket
 from datetime import datetime, timezone
 from html.parser import HTMLParser
+from urllib.robotparser import RobotFileParser
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import aiohttp
@@ -227,6 +228,7 @@ class SafeSourceRetriever:
         "text/plain",
     }
     REDIRECT_STATUSES = {301, 302, 303, 307, 308}
+    USER_AGENT = "QundarResearch"
 
     def __init__(
         self,
@@ -236,6 +238,7 @@ class SafeSourceRetriever:
         session_factory=None,
         connector_factory=None,
         resolver_factory=PublicOnlyResolver,
+        respect_robots: bool = True,
     ) -> None:
         self.max_bytes = min(max(max_bytes, 1024), 5_000_000)
         self.max_redirects = min(max(max_redirects, 0), 5)
@@ -243,6 +246,8 @@ class SafeSourceRetriever:
         self.session_factory = session_factory or aiohttp.ClientSession
         self.connector_factory = connector_factory or aiohttp.TCPConnector
         self.resolver_factory = resolver_factory
+        self.respect_robots = respect_robots
+        self._robots_cache: dict[str, RobotFileParser | bool | None] = {}
 
     @staticmethod
     def _inaccessible(
@@ -265,11 +270,12 @@ class SafeSourceRetriever:
             limitations=[limitation],
         )
 
-    async def _read_limited(self, response) -> bytes:
+    async def _read_limited(self, response, max_bytes: int | None = None) -> bytes:
+        byte_limit = self.max_bytes if max_bytes is None else min(max_bytes, self.max_bytes)
         declared_length = response.headers.get("Content-Length")
         if declared_length:
             try:
-                if int(declared_length) > self.max_bytes:
+                if int(declared_length) > byte_limit:
                     raise PayloadTooLargeError
             except ValueError:
                 pass
@@ -278,10 +284,73 @@ class SafeSourceRetriever:
         total = 0
         async for chunk in response.content.iter_chunked(65536):
             total += len(chunk)
-            if total > self.max_bytes:
+            if total > byte_limit:
                 raise PayloadTooLargeError
             chunks.append(chunk)
         return b"".join(chunks)
+
+    async def _robots_error(self, session, target_url: str) -> str | None:
+        parsed = urlsplit(target_url)
+        origin = urlunsplit((parsed.scheme, parsed.netloc, "", "", ""))
+        if origin in self._robots_cache:
+            policy = self._robots_cache[origin]
+            if policy is False:
+                return "robots_unavailable"
+            if policy is None:
+                return None
+            return None if policy.can_fetch(self.USER_AGENT, target_url) else "robots_disallowed"
+
+        robots_url = origin + "/robots.txt"
+        current_robots_url = robots_url
+        try:
+            for redirect_count in range(self.max_redirects + 1):
+                async with session.get(current_robots_url, allow_redirects=False) as response:
+                    if response.status in self.REDIRECT_STATUSES:
+                        location = response.headers.get("Location")
+                        if not location or redirect_count >= self.max_redirects:
+                            self._robots_cache[origin] = False
+                            return "robots_unavailable"
+                        try:
+                            current_robots_url = normalize_source_url(
+                                urljoin(current_robots_url, location)
+                            )
+                        except (ValueError, UnsafeDestinationError):
+                            self._robots_cache[origin] = False
+                            return "robots_unavailable"
+                        continue
+
+                    if response.status in {404, 410, 204, 205}:
+                        self._robots_cache[origin] = None
+                        return None
+                    if response.status in {401, 403, 407, 429} or response.status >= 500:
+                        self._robots_cache[origin] = False
+                        return "robots_unavailable"
+                    if response.status < 200 or response.status >= 300:
+                        self._robots_cache[origin] = False
+                        return "robots_unavailable"
+
+                    content_type = (
+                        response.headers.get("Content-Type", "")
+                        .split(";", 1)[0]
+                        .strip()
+                        .lower()
+                    )
+                    if content_type != "text/plain":
+                        self._robots_cache[origin] = False
+                        return "robots_unavailable"
+                    body = await self._read_limited(
+                        response, max_bytes=min(self.max_bytes, 262144)
+                    )
+                    parser = RobotFileParser(current_robots_url)
+                    parser.parse(self._decode(body, getattr(response, "charset", None)).splitlines())
+                    self._robots_cache[origin] = parser
+                    return None if parser.can_fetch(self.USER_AGENT, target_url) else "robots_disallowed"
+        except (PayloadTooLargeError, aiohttp.ClientError, asyncio.TimeoutError, OSError):
+            self._robots_cache[origin] = False
+            return "robots_unavailable"
+
+        self._robots_cache[origin] = False
+        return "robots_unavailable"
 
     @staticmethod
     def _decode(body: bytes, charset: str | None) -> str:
@@ -426,6 +495,22 @@ class SafeSourceRetriever:
                 headers={"User-Agent": "QundarResearch/0.1"},
             ) as session:
                 for redirect_count in range(self.max_redirects + 1):
+                    if self.respect_robots:
+                        robots_error = await self._robots_error(session, current_url)
+                        if robots_error == "robots_disallowed":
+                            return self._inaccessible(
+                                original_url,
+                                "robots_disallowed",
+                                "The site's robots.txt policy disallows automated retrieval of this URL.",
+                                final_url=current_url,
+                            )
+                        if robots_error == "robots_unavailable":
+                            return self._inaccessible(
+                                original_url,
+                                "robots_unavailable",
+                                "Qundar could not safely retrieve the site's robots.txt policy, so it did not fetch the page.",
+                                final_url=current_url,
+                            )
                     async with session.get(
                         current_url,
                         allow_redirects=False,
