@@ -31,11 +31,17 @@ class Settings(BaseSettings):
     max_claims_per_investigation: int = Field(default=3, ge=1, le=10)
     max_sources_per_claim: int = Field(default=5, ge=1, le=10)
     max_total_sources_per_investigation: int = Field(default=15, ge=1, le=50)
+    max_request_body_bytes: int = Field(default=600_000, ge=1024, le=2_000_000)
     max_source_bytes: int = Field(default=1_000_000, ge=1024, le=5_000_000)
     max_redirects: int = Field(default=3, ge=0, le=5)
     request_timeout_seconds: float = Field(default=180.0, ge=5.0, le=240.0)
     provider_timeout_seconds: float = Field(default=15.0, ge=1.0, le=60.0)
     max_concurrent_investigations: int = Field(default=3, ge=1, le=20)
+    rate_limit_enabled: bool = True
+    rate_limit_requests_per_minute: int = Field(default=10, ge=1, le=1000)
+    rate_limit_investigations_per_minute: int = Field(default=5, ge=1, le=100)
+    rate_limit_window_seconds: int = Field(default=60, ge=10, le=3600)
+    rate_limit_max_clients: int = Field(default=10000, ge=100, le=100000)
 
     @field_validator("cors_origins")
     @classmethod
