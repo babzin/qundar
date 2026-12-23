@@ -1,4 +1,5 @@
 import asyncio
+from datetime import datetime, timezone
 
 from app.models.sources import (
     ResearchSearchResponse,
@@ -6,7 +7,7 @@ from app.models.sources import (
     SourceRetrievalResult,
 )
 from app.services.contracts import SearchProvider
-from app.services.source_retriever import SafeSourceRetriever
+from app.services.source_retriever import SafeSourceRetriever, detect_source_platform
 
 
 class ResearchService:
@@ -55,7 +56,8 @@ class ResearchService:
                         search_published_date=candidate.published_date,
                         retrieval=SourceRetrievalResult(
                             url=candidate.url,
-                            retrieved_at="",
+                            retrieved_at=datetime.now(timezone.utc).isoformat(),
+                            platform=detect_source_platform(candidate.url),
                             retrieval_status="inaccessible",
                             error_code="retrieval_failed",
                             limitations=[
