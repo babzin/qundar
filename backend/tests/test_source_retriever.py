@@ -172,6 +172,7 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
         retriever = SafeSourceRetriever(
             session_factory=FakeSessionFactory(session),
             connector_factory=lambda **kwargs: None,
+            respect_robots=False,
         )
 
         result = await retriever.fetch("https://example.com/redirect")
@@ -194,6 +195,7 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
             max_bytes=1024,
             session_factory=FakeSessionFactory(session),
             connector_factory=lambda **kwargs: None,
+            respect_robots=False,
         )
 
         result = await retriever.fetch("https://example.com/large")
@@ -212,6 +214,7 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
         retriever = SafeSourceRetriever(
             session_factory=FakeSessionFactory(session),
             connector_factory=lambda **kwargs: None,
+            respect_robots=False,
         )
 
         result = await retriever.fetch("https://example.com/start")
@@ -232,6 +235,7 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
         retriever = SafeSourceRetriever(
             session_factory=FakeSessionFactory(session),
             connector_factory=lambda **kwargs: None,
+            respect_robots=False,
         )
 
         result = await retriever.fetch("https://www.tiktok.com/@user/video/1")
@@ -249,6 +253,7 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
         retriever = SafeSourceRetriever(
             session_factory=FakeSessionFactory(session),
             connector_factory=lambda **kwargs: None,
+            respect_robots=False,
         )
 
         result = await retriever.fetch("https://example.com/report.pdf")
@@ -310,6 +315,7 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
         retriever = SafeSourceRetriever(
             session_factory=FakeSessionFactory(session),
             connector_factory=lambda **kwargs: None,
+            respect_robots=False,
         )
 
         result = await retriever.fetch("https://example.com/private")
@@ -322,6 +328,7 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
         retriever = SafeSourceRetriever(
             session_factory=FakeSessionFactory(session),
             connector_factory=lambda **kwargs: None,
+            respect_robots=False,
         )
 
         result = await retriever.fetch("https://www.instagram.com/p/example")
