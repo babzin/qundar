@@ -163,3 +163,36 @@ async def acquire_investigation_slot(request: Request) -> AsyncIterator[None]:
         yield
     finally:
         semaphore.release()
+
+
+class RequestBodySizeLimitMiddleware:
+    """Count streamed request bytes without buffering or consuming the body twice."""
+
+    def __init__(self, app, max_bytes: int) -> None:
+        self.app = app
+        self.max_bytes = max(1024, max_bytes)
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope.get("type") != "http" or scope.get("method") not in {
+            "POST",
+            "PUT",
+            "PATCH",
+        }:
+            await self.app(scope, receive, send)
+            return
+
+        total = 0
+
+        async def limited_receive():
+            nonlocal total
+            message = await receive()
+            if message.get("type") == "http.request":
+                total += len(message.get("body", b""))
+                if total > self.max_bytes:
+                    raise HTTPException(
+                        status_code=413,
+                        detail="The request body exceeds the configured size limit.",
+                    )
+            return message
+
+        await self.app(scope, limited_receive, send)
