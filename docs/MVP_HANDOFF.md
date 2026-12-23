@@ -1,78 +1,96 @@
 # Qundar MVP handoff
 
-## Current state
+**Product:** Qundar  
+**Repository:** https://github.com/babzin/qundar  
+**Current development branch:** feat/production-mvp-hardening  
+**Phase status:** Phase 1 architecture and repository audit documented; Phase 2 is next.
 
-Qundar has an initial Python 3.12 + FastAPI backend implementation on the branch
-`feat/fastapi-mvp-foundation`. The work is proposed in draft PR
-[#3](https://github.com/babzin/qundar/pull/3).
+## Product definition
 
-This is a limited backend MVP foundation, not a complete product and not a
-production-ready verification service. The frontend and browser extension are
-still scaffolds.
+Qundar is an evidence-led claim-verification and information-explanation product. Users must be able to:
 
-## Implemented and checked
+1. Search by entering a question or factual claim.
+2. Paste a URL from a website, article, blog or public social-media post.
 
-- Root, liveness, and versioned API health endpoints.
-- `POST /api/v1/verify` with request validation.
-- Serper search integration with bounded HTTP timeouts and a capped result count.
-- Filtering of malformed, non-HTTP(S), and credential-bearing search-result URLs.
-- Anthropic assessment with bounded request timeouts and retries.
-- Server-side checks that assessment references match URLs returned by search.
-- Conservative verdict safeguards based on assessed source hostnames.
-- Explicit insufficient-evidence responses when attribution or diversity checks fail.
-- Explicit CORS origin validation, including wildcard-host and malformed-port rejection.
-- A minimal runtime dependency list containing only packages used by the current API.
-- Non-root Docker image and Docker build in GitHub Actions.
-- Automated unit tests for API behavior, configuration, search parsing, provider setup,
-  source attribution, verdict safeguards, and bounded search result counts.
+Both entry paths feed one investigation pipeline. Qundar should retrieve accessible context, extract distinct checkable claims, research supporting and contradicting evidence, assess source provenance and independence, and explain what the available evidence establishes and what remains uncertain.
 
-GitHub Actions run [#58](https://github.com/babzin/qundar/actions/runs/49414186184)
-passed on backend commit `4e319b092d477268102e50c0045605bb5fbf392f`: all 19 backend
-tests passed and the Docker image built successfully. Provider tests use deterministic
-mocks; live Serper and Anthropic requests have not been verified with real credentials.
+A public URL is not guaranteed to be machine-accessible. Private, deleted, login-gated, blocked or unsupported content must be reported as inaccessible; the product must never pretend it inspected content it could not retrieve. A pasted-text fallback should be available. Image and transcript input should only be exposed after implementation and testing.
 
-The search client assesses result snippets, not full article contents. Hostname
-diversity is only a heuristic: separate hostnames do not prove independent
-ownership, reporting, or evidence.
+## Current implementation
+
+The repository contains an initial Python 3.12 + FastAPI backend foundation:
+
+- Environment-backed settings and explicit CORS origin validation.
+- Root, liveness and versioned API health endpoints.
+- POST /api/v1/verify with request validation.
+- Serper search-result snippet discovery with bounded requests and URL filtering.
+- Anthropic structured assessment with bounded timeouts and retries.
+- Checks that model-referenced URLs match URLs returned by search.
+- Conservative verdict safeguards and explicit insufficient-evidence responses.
+- Non-root backend Docker image.
+- GitHub Actions workflow for backend unit tests and container build.
+- Unit tests for configuration, health, provider clients, verification logic and endpoint behaviour.
+
+Pull request #3, which introduced this backend foundation, is merged into main. Its recorded GitHub Actions run #58 passed 19 backend tests and built the Docker image. Provider tests used deterministic mocks; live Serper and Anthropic requests were not verified with real credentials. This historical result is not a fresh test run.
 
 ## Not implemented
 
-- Full-source retrieval or extraction.
-- Frontend application behavior.
-- Chrome extension behavior.
-- Database persistence, accounts, authentication, or verification history.
-- Distributed rate limiting, abuse prevention, and provider-cost controls.
-- Live Serper and Anthropic integration tests using real credentials.
-- End-to-end tests, load tests, deployment, monitoring configuration, or an external
-  security review.
+- Functional frontend; current frontend files are empty placeholders.
+- URL submission and safe full-source retrieval.
+- Social-platform content adapters.
+- Atomic claim extraction from articles/posts.
+- Full-text evidence extraction and source-passage attribution.
+- Content fingerprinting, duplicate clustering and syndication analysis.
+- Strong source-independence assessment beyond the current hostname heuristic.
+- Unified investigation orchestrator and complete structured report.
+- Rate limiting, abuse controls and provider-cost budgets.
+- Persistence, accounts and verification history.
+- End-to-end tests, live provider smoke tests, load tests, monitoring and deployment.
+- Browser extension.
+
+The current verification endpoint assesses search snippets, not full article content. Distinct hostnames do not prove independent ownership or reporting. The endpoint has no authentication or rate limiting and must not be exposed publicly yet.
+
+## Brand preservation
+
+The product name remains Qundar. The user explicitly requires the existing slogan, logo and colour palette to remain unchanged. Do not redesign, replace, approximate or invent these assets/tokens, and do not import another project's branding. The current tracked repository does not contain a usable Qundar logo asset, confirmed slogan or non-empty frontend colour tokens; these are zero-byte placeholders or absent. Preserve the existing owner-approved identity wherever its source is available. Do not substitute an unapproved headline for the slogan.
+
+## Target architecture
+
+See docs/PRODUCT_ARCHITECTURE.md for the complete product definition, UX, investigation lifecycle, service boundaries, conceptual API/report contract, URL-fetch security requirements, evidence-integrity rules and nine-phase acceptance plan.
+
+The intended implementation is a small modular monolith:
+- Frontend: Next.js App Router + TypeScript.
+- Backend: Python 3.12 + FastAPI + Pydantic.
+- One investigation orchestrator for search and URL input.
+- Replaceable search and language-model provider adapters.
+- Dedicated safe retrieval, claim extraction, source normalisation, deduplication, evidence assessment, reasoning and reporting components.
+
+Preserve and improve working backend code rather than rewriting it for novelty. Avoid premature microservices, Redis, Celery, mandatory accounts and unnecessary features.
 
 ## Security and privacy boundaries
 
-- Do not expose the verification endpoint publicly until authentication or an
-  appropriate access policy, rate limiting, abuse controls, and provider-cost limits
-  are implemented.
-- CORS is a browser-origin policy, not authentication or API access control.
-- Claims and retrieved snippets are sent to the configured Serper and Anthropic
-  providers. Do not send confidential or sensitive information.
-- Do not fetch arbitrary search-result URLs directly. Full-source retrieval needs an
-  SSRF-resistant design, including DNS and redirect handling, private/reserved address
-  protections, strict timeouts, and response size/type limits.
-- Treat all model assessments as fallible analysis of limited evidence, not proof of
-  truth. Do not use the output as the sole basis for consequential decisions.
+- Do not fetch arbitrary URLs until SSRF-resistant retrieval is implemented and tested, including DNS/IP validation, redirect revalidation, timeouts, port restrictions, response-size and content-type limits.
+- Treat user input, retrieved pages and model output as untrusted.
+- Do not bypass platform login restrictions, private-account controls, paywalls or access restrictions.
+- Respect platform terms, privacy and copyright.
+- Validate source attribution and never invent citations, dates or quotations.
+- Do not infer source independence from hostname alone.
+- Do not treat lack of evidence as proof that a claim is false.
+- Define retention and deletion before adding persistent history.
+- Add request limits, concurrency controls and provider-cost budgets before public exposure.
+- Keep secrets out of source control and logs.
+- Do not spend money, enable paid provider usage or deploy without explicit authorisation.
 
-## Recommended next work
+## Phase gates
 
-1. Design and test SSRF-resistant source retrieval before adding article fetching.
-2. Add request abuse and provider-cost controls appropriate to the deployment model.
-3. Run a credentialed provider smoke test without exposing secrets in logs or CI output.
-4. Add end-to-end tests for provider failures, malformed model output, and request limits.
-5. Implement persistence and authentication only after deciding data-retention and privacy
-   requirements.
-6. Build the frontend and browser extension against the verified API contract.
-7. Complete a security review and deployment checks before any public launch.
+1. Repository audit and architecture — documented.
+2. Core backend foundation.
+3. Input and claim extraction.
+4. Research and source retrieval.
+5. Evidence intelligence.
+6. Verification and reasoning.
+7. Frontend and UX.
+8. Integration, security and QA.
+9. Deployment and production readiness.
 
-## Handover decision
-
-Keep PR #3 as a draft until the repository owner has reviewed it. Do not merge it into
-`main` without explicit approval. The current branch can be used as the starting point
-for the next Qundar development phase.
+A phase is complete only when its changes are committed to the working branch and its acceptance checks are evidenced. Do not describe Qundar as production-ready until phase 9 acceptance has passed.
