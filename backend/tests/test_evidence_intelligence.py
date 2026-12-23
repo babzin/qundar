@@ -6,12 +6,15 @@ from app.services.evidence_intelligence import EvidenceIntelligenceService
 
 
 class FakeAssessor:
-    def __init__(self, invalid_quote=False):
+    def __init__(self, invalid_quote=False, fail=False):
         self.calls = []
         self.invalid_quote = invalid_quote
+        self.fail = fail
 
     async def assess_source(self, **kwargs):
         self.calls.append(kwargs)
+        if self.fail:
+            raise RuntimeError("provider unavailable")
         quote = "The report recorded a measurable increase in 2024."
         if self.invalid_quote:
             quote = "This quotation does not exist in the source."
@@ -122,6 +125,30 @@ class EvidenceIntelligenceTests(unittest.IsolatedAsyncioTestCase):
             sum(source.assessment_status == "duplicate" for source in report.sources),
             1,
         )
+        self.assertEqual(report.distinct_content_groups, 1)
+
+    async def test_provider_failure_is_reported_without_failing_the_whole_report(self) -> None:
+        service = EvidenceIntelligenceService(assessor=FakeAssessor(fail=True))
+
+        report = await service.analyze(
+            "The measured value increased in 2024.",
+            [make_source("https://example.com/report", "A source with retrieved text.")],
+        )
+
+        self.assertEqual(report.sources[0].assessment_status, "provider_error")
+        self.assertIsNone(report.sources[0].stance)
+
+    async def test_inaccessible_sources_do_not_inflate_distinct_content_groups(self) -> None:
+        service = EvidenceIntelligenceService(assessor=FakeAssessor())
+
+        report = await service.analyze(
+            "The measured value increased in 2024.",
+            [
+                make_source("https://example.com/report", "A source with retrieved text."),
+                make_source("https://example.com/private", "", status="inaccessible"),
+            ],
+        )
+
         self.assertEqual(report.distinct_content_groups, 1)
 
     async def test_metadata_only_assessment_is_labeled_as_limited(self) -> None:
