@@ -42,6 +42,30 @@ function reportFor(payload) {
   const isText = payload.input_type === "text";
   const isQuestion = !isUrl && !isText && input.trim().endsWith("?");
 
+  if (isUrl && input.includes("private")) {
+    return {
+      input_kind: "url",
+      submitted_input: input,
+      status: "insufficient_evidence",
+      research_question: null,
+      answer: null,
+      question_evidence: null,
+      submitted_source: {
+        url: input,
+        final_url: null,
+        title: null,
+        publisher: null,
+        platform: "facebook",
+        retrieval_status: "inaccessible",
+        extraction_method: null,
+        content_sha256: null,
+        limitations: ["The post could not be retrieved. Paste its text to continue."]
+      },
+      claim_results: [],
+      limitations: ["The source content was inaccessible; no claim-level verdict was produced."]
+    };
+  }
+
   if (isQuestion) {
     return {
       input_kind: "search",
