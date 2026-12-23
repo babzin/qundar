@@ -257,7 +257,7 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.error_code, "unsupported_content_type")
 
     async def test_respects_robots_disallow_rules(self) -> None:
-        robots = b"User-agent: *\\nDisallow: /private\\n"
+        robots = b"User-agent: *\nDisallow: /private\n"
         session = FakeSession(
             [FakeResponse(200, {"Content-Type": "text/plain"}, robots)]
         )
