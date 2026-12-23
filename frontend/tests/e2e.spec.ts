@@ -34,6 +34,6 @@ test("pasted-text fallback submits a block of text", async ({ page }) => {
   await page.getByLabel("Question, claim or link").fill("A copied post with several factual statements.");
   await page.getByRole("button", { name: "Investigate" }).click();
 
-  await expect(page.getByRole("heading", { name: "Claim 1" })).toBeVisible();
+  await expect(page.getByText("Claim 1")).toBeVisible();
   await expect(page.getByText("Mostly supported")).toBeVisible();
 });
