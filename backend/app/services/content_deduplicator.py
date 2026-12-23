@@ -70,7 +70,14 @@ class ContentDeduplicator:
         return f"{parsed.scheme.lower()}://{parsed.netloc.lower()}{parsed.path or '/'}?{parsed.query}"
 
     def cluster(self, sources: list[ResearchedSource]) -> DeduplicationResult:
-        source_ids = [self.source_id(source) for source in sources]
+        base_ids = [self.source_id(source) for source in sources]
+        occurrences: dict[str, int] = {}
+        source_ids = []
+        for base_id in base_ids:
+            occurrences[base_id] = occurrences.get(base_id, 0) + 1
+            source_ids.append(
+                base_id if occurrences[base_id] == 1 else f"{base_id}-{occurrences[base_id]}"
+            )
         parent = {source_id: source_id for source_id in source_ids}
 
         def find(source_id: str) -> str:
