@@ -233,7 +233,12 @@ class VerdictReasoningService:
                     "primary-source and competing-evidence safeguards."
                 )
         elif verdict == "unsupported":
-            if support or len(all_groups) < 2 or not any(
+            if contradict_groups and len(contradict_groups) >= 2 and has_primary_contradiction:
+                verdict = "contradicted"
+                guardrail = (
+                    "The reviewed evidence directly contradicts the claim, so the verdict was made more specific."
+                )
+            elif support or len(all_groups) < 2 or not any(
                 source.source_role == "primary" for source in eligible
             ):
                 verdict = "insufficient_evidence"
@@ -242,12 +247,22 @@ class VerdictReasoningService:
                     "an unsupported claim from insufficient evidence."
                 )
         elif verdict == "outdated":
-            has_older = any(source.age_days is not None and source.age_days > 365 for source in eligible)
-            has_newer = any(source.age_days is not None and 0 <= source.age_days <= 365 for source in eligible)
-            if len(all_groups) < 2 or not (has_older and has_newer):
+            has_older_support = any(
+                source.age_days is not None
+                and source.age_days > 365
+                and source.stance in {"supports", "context"}
+                for source in eligible
+            )
+            has_newer_contradiction = any(
+                source.age_days is not None
+                and 0 <= source.age_days <= 365
+                and source.stance == "contradicts"
+                for source in eligible
+            )
+            if len(all_groups) < 2 or not (has_older_support and has_newer_contradiction):
                 verdict = "insufficient_evidence"
                 guardrail = (
-                    "An outdated verdict requires dated evidence showing both older and newer information."
+                    "An outdated verdict requires older supporting information and newer contradictory evidence."
                 )
 
         supporting_ids = [source.source_id for source in support]
