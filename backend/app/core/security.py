@@ -110,25 +110,40 @@ async def enforce_rate_limit(request: Request) -> None:
         else settings.rate_limit_requests_per_minute
     )
     limiter: InMemorySlidingWindowLimiter = request.app.state.rate_limiter
-    decision = await limiter.check(
-        key=f"{client_host}:{path}",
-        limit=limit,
+    global_decision = await limiter.check(
+        key=f"{client_host}:all-expensive-api",
+        limit=settings.rate_limit_requests_per_minute,
         window_seconds=settings.rate_limit_window_seconds,
     )
+    decisions = [global_decision]
+    if global_decision.allowed and path.endswith("/investigations/run"):
+        decisions.append(
+            await limiter.check(
+                key=f"{client_host}:investigations",
+                limit=settings.rate_limit_investigations_per_minute,
+                window_seconds=settings.rate_limit_window_seconds,
+            )
+        )
+
+    allowed = all(item.allowed for item in decisions)
+    effective_limit = min(item.limit for item in decisions)
+    remaining = min(item.remaining for item in decisions)
+    reset_after = max(item.reset_after for item in decisions)
+    retry_after = max(item.retry_after for item in decisions)
     headers = {
-        "RateLimit-Limit": str(decision.limit),
-        "RateLimit-Remaining": str(decision.remaining),
-        "RateLimit-Reset": str(decision.reset_after),
+        "RateLimit-Limit": str(effective_limit),
+        "RateLimit-Remaining": str(remaining),
+        "RateLimit-Reset": str(reset_after),
     }
     request.state.rate_limit_headers = headers
 
-    if not decision.allowed:
+    if not allowed:
         raise HTTPException(
             status_code=429,
             detail="Too many requests. Please wait before trying again.",
             headers={
                 **headers,
-                "Retry-After": str(decision.retry_after),
+                "Retry-After": str(retry_after),
             },
         )
 
