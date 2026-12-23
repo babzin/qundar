@@ -186,7 +186,7 @@ class EvidenceIntelligenceService:
                 for passage in assessment.evidence_passages
                 if passage.quote and passage.quote in retrieval.text[: self.max_source_chars]
             ]
-            source_limitations = list(assessment.limitations)
+            source_limitations = list(retrieval.limitations) + list(assessment.limitations)
             if truncated:
                 source_limitations.append(
                     f"Only the first {self.max_source_chars} characters were supplied for assessment."
@@ -202,6 +202,12 @@ class EvidenceIntelligenceService:
 
             stance = assessment.stance
             assessment_status = "assessed"
+            if assessment.relevance == "none" and stance != "unrelated":
+                stance = "unrelated"
+                valid_passages = []
+                source_limitations.append(
+                    "The assessor found this source irrelevant to the submitted claim."
+                )
             if stance in {"supports", "contradicts", "context"} and not valid_passages:
                 stance = None
                 assessment_status = "unassessed_no_verifiable_excerpt"
@@ -248,11 +254,14 @@ class EvidenceIntelligenceService:
             )
 
         retrieved_group_ids = {
-            deduplication.content_group_ids[self._source_id(source)]
-            for source in sources
+            deduplication.content_group_ids[deduplication.source_ids[index]]
+            for index, source in enumerate(sources)
             if source.retrieval.retrieval_status == "retrieved" and source.retrieval.text
         }
         distinct_groups = len(retrieved_group_ids)
+        limitations.append(
+            "Content similarity checks identify repeated material but do not establish independent ownership or reporting."
+        )
         return EvidenceIntelligenceReport(
             claim=claim,
             sources=complete_sources,
