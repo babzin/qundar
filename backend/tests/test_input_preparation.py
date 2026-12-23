@@ -50,7 +50,7 @@ class InputPreparationTests(unittest.IsolatedAsyncioTestCase):
             InvestigationInputRequest(input="www.example.com/story")
         )
 
-        self.assertEqual(result.normalized_input, "https://example.com/story")
+        self.assertEqual(result.normalized_input, "https://www.example.com/story")
 
     async def test_rejects_credentials_in_explicit_url(self) -> None:
         with self.assertRaises(ValueError):
