@@ -23,7 +23,7 @@ class InMemorySlidingWindowLimiter:
     """Bounded, process-local sliding-window limiter for a single API worker."""
 
     def __init__(self, max_keys: int = 10000) -> None:
-        self.max_keys = max(100, max_keys)
+        self.max_keys = max(1, max_keys)
         self._entries: OrderedDict[str, deque[float]] = OrderedDict()
         self._lock = asyncio.Lock()
 
