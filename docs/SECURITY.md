@@ -22,10 +22,12 @@ Rate limits use the direct peer address exposed by the ASGI server. Do not trust
 
 These controls reduce accidental and basic abusive usage; they are not a substitute for account-based quotas, a shared limiter, or a professional security review.
 
+The API exposes `/healthz` for liveness and `/readyz` for configuration readiness. Readiness checks only that the search key, reasoning key and model name are configured; it does not contact providers or prove that credentials are valid.
+
 ## Required before public launch
 
 1. Set `QUNDAR_ENVIRONMENT=production`.
-2. Set `QUNDAR_ALLOWED_ORIGINS` to the exact HTTPS frontend origin(s); do not use wildcards.
+2. Set `QUNDAR_CORS_ORIGINS` to the exact HTTPS frontend origin(s); do not use wildcards.
 3. Set Serper and Anthropic credentials only in the backend secret manager/environment.
 4. Set `NEXT_PUBLIC_QUNDAR_API_URL` to the HTTPS API base URL at frontend build time.
 5. Keep one API worker/replica until a shared limiter or edge rate-limit policy is in place.
@@ -33,6 +35,7 @@ These controls reduce accidental and basic abusive usage; they are not a substit
 7. Run credentialed provider smoke tests and confirm provider model availability and spend controls.
 8. Review privacy disclosures for the fact that submitted claims and retrieved content are sent to configured external providers.
 9. Complete a deployment-specific security review and verify backups/retention only if persistence is introduced.
+10. Use the root Docker Compose file for local validation only; it binds services to loopback and does not provide public TLS termination.
 
 ## Known product/security limitations
 
