@@ -257,3 +257,12 @@ Do not invent answers or add dependencies before evidence is available for:
 - Production hosting choice and its current free-tier limits.
 
 These decisions must be resolved using repository evidence, available credentials and tested capabilities, without incurring charges or bypassing platform restrictions.
+
+
+## Phase 4 implementation notes
+
+Source retrieval uses a public-only DNS resolver and passes validated resolved addresses to the HTTP connector. It blocks non-public destinations, disables environment proxy inheritance and automatic redirects, revalidates redirects, restricts ports and content types, streams responses under a byte limit, and enforces timeouts.
+
+The retriever consults robots.txt before fetching a page: explicit disallow rules are honoured, inaccessible robots policies fail closed, and a missing robots file is treated as no published policy. It extracts HTML, XHTML and plain text, records source metadata, a content hash, platform classification and explicit limitations.
+
+Public social URLs may yield full visible text, metadata-only content or an inaccessible result. Metadata-only retrieval must never be presented as a full post or video transcript. PDF, image, video and transcript extraction remain deferred. Search research retrieves a bounded number of Serper candidates concurrently and keeps snippets separate from retrieved page content. Failed retrievals remain explicitly inaccessible.
