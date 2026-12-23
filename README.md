@@ -38,27 +38,25 @@ Public URLs are not always accessible to automated retrieval. Private, deleted, 
 
 ## Current implementation status
 
-The backend now includes input preparation, claim extraction, source retrieval, search-result research and evidence intelligence:
+The backend now includes the complete mocked/testable investigation workflow:
 
-- POST /api/v1/investigations/prepare for search, URL and pasted-text input.
-- Provider-backed extraction of pasted-text claims with exact-substring validation and bounded output.
+- POST /api/v1/investigations/prepare for input classification and claim extraction.
+- POST /api/v1/investigations/run as the unified workflow for search questions, search claims, pasted URLs and pasted text.
 - POST /api/v1/sources/retrieve for safe public URL retrieval.
 - POST /api/v1/research/search for bounded search and source retrieval.
-- Public-only DNS resolution, redirect revalidation, standard-port restrictions, response limits and robots.txt enforcement.
-- HTML/XHTML/plain-text extraction with source metadata, platform labels, content hashes and explicit metadata-only/inaccessible states.
 - POST /api/v1/evidence/analyze for source-by-source evidence assessment.
-- Exact and near-duplicate content grouping, canonical URL relationship reporting and duplicate-assessment suppression.
-- Support/contradiction/context/irrelevance assessments, source role, relevance, methodology, rationale and source passages.
-- Exact-quotation validation, publication-age reporting, future-date warnings and explicit non-assessed states.
-- Reports distinguish repeated content but do not claim that distinct sources are independent.
-- Standard error envelopes, request IDs, baseline security headers and replaceable provider interfaces.
-- Existing legacy verification endpoint, non-root Docker image and GitHub Actions workflow.
+- Public-only DNS resolution, redirect revalidation, standard-port restrictions, robots.txt enforcement, timeouts and response-size limits.
+- HTML/XHTML/plain-text extraction, source metadata, social-platform labels, content fingerprints and explicit inaccessible/metadata-only states.
+- Exact and near-duplicate detection, source-role/relevance/methodology assessment and exact-quotation validation.
+- Claim verdicts with conservative safeguards and a separate evidence-backed question-answer path.
+- Citation/source-ID validation, explicit uncertainty, partial results and per-investigation cost/time budgets.
+- Standard API errors, request IDs, baseline security headers, replaceable provider interfaces and a non-root Docker image.
 
-GitHub Actions run #83 passed 78 backend tests and built the backend Docker image: https://github.com/babzin/qundar/actions/runs/51457665610
+GitHub Actions run #90 passed 100 backend tests and built the backend Docker image: https://github.com/babzin/qundar/actions/runs/51459083132
 
-The evidence-analysis endpoint does not produce the final verdict; that is phase 6. Source independence is not established by the current content deduplication. The source assessor has only been tested with deterministic mocks, not live Anthropic credentials.
+The workflow has not been tested with live Serper or Anthropic credentials. Verdict thresholds have not been calibrated against a labelled evaluation dataset. Source independence is not established by the current deduplication system. PDF, image, video and transcript extraction are not implemented.
 
-PDF, image, video and transcript extraction are not implemented. Social platforms may return only metadata or restrict access; Qundar does not bypass those restrictions. The frontend remains empty, and persistence, authentication, rate limiting, end-to-end tests, deployment and monitoring are not implemented.
+The frontend remains empty. Persistence, accounts, authentication, rate limiting, end-to-end testing against live providers, deployment and monitoring remain outstanding.
 
 **Qundar is not yet a complete or production-ready product.** The unauthenticated endpoints have no rate limiting and must not be exposed publicly. Do not submit confidential information to configured external providers.
 
