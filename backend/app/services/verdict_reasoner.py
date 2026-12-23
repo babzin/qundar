@@ -178,11 +178,14 @@ class VerdictReasoningService:
         has_primary_support = any(source.source_role == "primary" for source in support)
         has_primary_contradiction = any(source.source_role == "primary" for source in contradict)
 
-        if not (support or contradict):
+        if not (support or contradict) and not (
+            len(context_groups) >= 2
+            and any(source.source_role == "primary" for source in context)
+        ):
             return self._insufficient(
                 claim,
                 evidence,
-                "The retrieved material did not provide direct supporting or contradicting evidence.",
+                "The retrieved material did not provide enough direct supporting, contradicting or primary contextual evidence.",
             )
 
         try:
