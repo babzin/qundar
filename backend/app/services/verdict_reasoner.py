@@ -207,6 +207,11 @@ class VerdictReasoningService:
                     "The proposed supported verdict did not meet the minimum evidence diversity, "
                     "primary-source and contradiction safeguards."
                 )
+            elif context_groups:
+                verdict = "mostly_supported"
+                guardrail = (
+                    "Contextual evidence requires an important qualification, so the conclusion was downgraded."
+                )
         elif verdict == "mostly_supported":
             if len(support_groups) < 2 or contradict:
                 verdict = "insufficient_evidence"
