@@ -38,27 +38,26 @@ Public URLs are not always accessible to automated retrieval. Private, deleted, 
 
 ## Current implementation status
 
-The repository contains an initial FastAPI backend foundation and an input-preparation endpoint:
+The backend now includes input preparation, claim extraction, source retrieval and search-result research:
 
-- Runtime configuration through environment variables and explicit CORS origin validation.
-- Root, liveness and versioned API health endpoints.
-- A legacy claim-verification endpoint using Serper search snippets and an Anthropic assessment.
-- POST /api/v1/investigations/prepare for search, URL and pasted-text input preparation.
-- Search question/candidate-claim handling and URL validation/normalisation.
-- Provider-backed extraction of claims from pasted text, with exact-substring validation, duplicate removal and bounded output.
-- Validation that legacy model-referenced URLs were actually returned by search.
-- Conservative verdict safeguards and insufficient-evidence responses.
-- Standard API error envelopes that avoid echoing submitted values.
-- Server-generated request IDs and baseline security response headers.
-- Validated configuration for request, source and provider resource budgets.
-- Provider interfaces that keep verification logic independent of concrete vendor clients.
-- A non-root Docker image and a GitHub Actions workflow that runs backend tests and builds the container.
+- Runtime configuration, explicit CORS validation, health endpoints and standard error envelopes.
+- POST /api/v1/investigations/prepare for search, URL and pasted-text input.
+- Provider-backed pasted-text claim extraction with exact-substring validation and bounded output.
+- POST /api/v1/sources/retrieve for submitted public URLs.
+- POST /api/v1/research/search for search plus bounded source retrieval.
+- Public-only DNS resolution, redirect revalidation, standard-port restrictions, timeouts, response-size limits and robots.txt enforcement.
+- HTML/XHTML/plain-text extraction with source metadata, platform labels, content hashes and explicit metadata-only/inaccessible states.
+- Bounded concurrent retrieval, provider interfaces, request IDs and baseline security headers.
+- Existing legacy verification endpoint using Serper snippets and Anthropic assessment.
+- Non-root Docker image and GitHub Actions backend test/container build workflow.
 
-GitHub Actions run #73 passed 38 backend tests and built the backend Docker image: https://github.com/babzin/qundar/actions/runs/51455602685
+GitHub Actions run #78 passed 64 backend tests and built the Docker image: https://github.com/babzin/qundar/actions/runs/51456967987
 
-The new preparation endpoint does not fetch URLs or run a full investigation yet. The legacy verification flow still assesses search-result snippets, not full article contents. Different hostnames do not prove independent ownership or reporting. The frontend, safe URL retrieval, social-platform content adapters, full-source research, evidence deduplication, final claim-by-claim reasoning, persistence, rate limiting, end-to-end testing, deployment and monitoring are not yet implemented.
+PDF, image, video and transcript extraction are not implemented. Social platforms may return only metadata or restrict access; Qundar does not bypass those restrictions. Search requires configured Serper credentials, and no live Serper or Anthropic request has been verified.
 
-**Qundar is not yet a complete or production-ready product.** The unauthenticated endpoints have no rate limiting and must not be exposed publicly. Claims and retrieved snippets are sent to configured Serper and Anthropic providers; do not submit confidential information.
+There is not yet a complete evidence-intelligence or final verdict pipeline. The frontend remains empty, and persistence, authentication, rate limiting, end-to-end tests, deployment and monitoring are not implemented.
+
+**Qundar is not yet a complete or production-ready product.** The unauthenticated endpoints have no rate limiting and must not be exposed publicly. Claims and retrieved snippets are sent to configured providers; do not submit confidential information.
 
 ## Brand preservation
 
