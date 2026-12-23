@@ -5,6 +5,9 @@ from pydantic import BaseModel, Field, field_validator
 from app.models.investigation import validate_http_url
 
 
+SourcePlatform = Literal["website", "x", "facebook", "instagram", "tiktok", "youtube"]
+
+
 class SourceRetrievalRequest(BaseModel):
     url: str = Field(min_length=8, max_length=2048)
 
@@ -24,6 +27,7 @@ class SourceRetrievalResult(BaseModel):
     content_type: str | None = None
     http_status: int | None = None
     retrieved_at: str
+    platform: SourcePlatform = "website"
     retrieval_status: Literal["retrieved", "inaccessible"]
     error_code: str | None = None
     extraction_method: Literal["html_text", "metadata_only", "plain_text"] | None = None
