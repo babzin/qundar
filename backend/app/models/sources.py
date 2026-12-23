@@ -31,7 +31,7 @@ class SourceRetrievalResult(BaseModel):
     retrieval_status: Literal["retrieved", "inaccessible"]
     error_code: str | None = None
     extraction_method: Literal["html_text", "metadata_only", "plain_text"] | None = None
-    text: str = Field(default="", max_length=250000)
+    text: str = Field(default="", max_length=100000)
     content_sha256: str | None = None
     limitations: list[str] = Field(default_factory=list, max_length=20)
 
