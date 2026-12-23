@@ -99,7 +99,11 @@ class SlidingWindowLimiterTests(unittest.IsolatedAsyncioTestCase):
         )
         dependency = acquire_investigation_slot(request)
 
-        with patch("app.core.security.asyncio.wait_for", side_effect=TimeoutError):
+        async def force_timeout(awaitable, **_kwargs):
+            awaitable.close()
+            raise TimeoutError
+
+        with patch("app.core.security.asyncio.wait_for", new=force_timeout):
             with self.assertRaises(HTTPException) as raised:
                 await anext(dependency)
 
