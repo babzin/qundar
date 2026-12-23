@@ -37,7 +37,7 @@ class SourceSafetyTests(unittest.TestCase):
             normalize_source_url("https://user:pass@example.com/path")
 
     def test_rejects_whitespace_and_backslash_urls(self) -> None:
-        for url in ("https://example.com/a b", "https://example.com\\\\private"):
+        for url in ("https://example.com/a b", "https://example.com" + chr(92) + "private"):
             with self.subTest(url=url):
                 with self.assertRaises(ValueError):
                     normalize_source_url(url)
