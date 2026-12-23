@@ -3,6 +3,7 @@ import type { EvidenceSource } from "@/lib/types";
 interface SourceTrailProps {
   sources: EvidenceSource[];
   selectedSourceIds?: string[];
+  selectedLabel?: string;
 }
 
 function label(value: string | null | undefined): string {
@@ -17,7 +18,7 @@ function published(value: string | null): string {
     : `Published ${parsed.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}`;
 }
 
-export function SourceTrail({ sources, selectedSourceIds = [] }: SourceTrailProps) {
+export function SourceTrail({ sources, selectedSourceIds = [], selectedLabel = "Cited in answer" }: SourceTrailProps) {
   if (!sources.length) {
     return <section className="source-trail"><h3>Evidence and sources</h3><p className="muted-copy">No sources were available to inspect.</p></section>;
   }
@@ -45,7 +46,7 @@ export function SourceTrail({ sources, selectedSourceIds = [] }: SourceTrailProp
                   </a>
                   <p className="source-meta">{source.publisher || source.platform} · {published(source.published_at)}</p>
                 </div>
-                <span className="neutral-tag">{selected.has(source.source_id) ? "Used in answer" : status}</span>
+                <span className="neutral-tag">{selected.has(source.source_id) ? selectedLabel : status}</span>
               </div>
 
               {source.retrieval_status === "inaccessible" && (
