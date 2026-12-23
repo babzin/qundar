@@ -30,6 +30,9 @@ export function InvestigationResults({ report }: { report: InvestigationReport }
           {report.submitted_source.extraction_method === "metadata_only" && (
             <p className="source-notice">Only page metadata was available. This is not a full inspection of the post or article.</p>
           )}
+          {report.submitted_source.limitations.length > 0 && (
+            <p className="source-notice">{report.submitted_source.limitations.join(" ")}</p>
+          )}
         </section>
       )}
 
