@@ -433,10 +433,10 @@ class SafeSourceRetriever:
             )
 
         full_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
-        if len(text) > 250000:
-            text = text[:250000]
+        if len(text) > 100000:
+            text = text[:100000]
             limitations.append(
-                "Extracted text was truncated to the configured report limit."
+                "Extracted text was truncated to the 100000-character report limit."
             )
 
         return SourceRetrievalResult(
