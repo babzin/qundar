@@ -191,6 +191,7 @@ class InvestigationOrchestrator:
                 result.limitations.append(
                     "The extracted statement may need clarification to verify its exact meaning."
                 )
+                result.limitations = list(dict.fromkeys(result.limitations))[:30]
             claim_results.append(result)
             limitations.extend(result.limitations)
 
@@ -209,5 +210,5 @@ class InvestigationOrchestrator:
             status=status,
             submitted_source=submitted_source,
             claim_results=claim_results,
-            limitations=list(dict.fromkeys(limitations)),
+            limitations=list(dict.fromkeys(limitations))[:40],
         )
