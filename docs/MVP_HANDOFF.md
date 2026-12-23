@@ -3,7 +3,7 @@
 **Product:** Qundar  
 **Repository:** https://github.com/babzin/qundar  
 **Current development branch:** feat/production-mvp-hardening  
-**Phase status:** Phase 1 architecture and repository audit documented; Phase 2 is next.
+**Phase status:** Phases 1 and 2 complete. Phase 3 is next.
 
 ## Product definition
 
@@ -16,39 +16,43 @@ Both entry paths feed one investigation pipeline. Qundar should retrieve accessi
 
 A public URL is not guaranteed to be machine-accessible. Private, deleted, login-gated, blocked or unsupported content must be reported as inaccessible; the product must never pretend it inspected content it could not retrieve. A pasted-text fallback should be available. Image and transcript input should only be exposed after implementation and testing.
 
-## Current implementation
+## Completed phase 1 — audit and architecture
 
-The repository contains an initial Python 3.12 + FastAPI backend foundation:
+- Audited the full tracked repository tree: 100 file entries, 76 zero-byte files, 23 substantive files and one effectively empty one-byte frontend entry point.
+- Inspected all substantive backend source, tests, project documentation, CI and repository history.
+- Recorded that PR #3 is merged and that its 19-test/Docker result is historical CI evidence, not a fresh test run.
+- Documented the product definition, dual input paths, investigation lifecycle, verdict semantics, evidence integrity rules, service boundaries, conceptual contracts and security requirements.
+- Locked the existing Qundar name, slogan, logo and colours against modification. No replacement branding was created.
+- Added docs/PRODUCT_ARCHITECTURE.md and refreshed docs/REPOSITORY_AUDIT.md, README.md and this handoff.
 
-- Environment-backed settings and explicit CORS origin validation.
-- Root, liveness and versioned API health endpoints.
-- POST /api/v1/verify with request validation.
-- Serper search-result snippet discovery with bounded requests and URL filtering.
-- Anthropic structured assessment with bounded timeouts and retries.
-- Checks that model-referenced URLs match URLs returned by search.
-- Conservative verdict safeguards and explicit insufficient-evidence responses.
-- Non-root backend Docker image.
-- GitHub Actions workflow for backend unit tests and container build.
-- Unit tests for configuration, health, provider clients, verification logic and endpoint behaviour.
+## Completed phase 2 — core backend foundation
 
-Pull request #3, which introduced this backend foundation, is merged into main. Its recorded GitHub Actions run #58 passed 19 backend tests and built the Docker image. Provider tests used deterministic mocks; live Serper and Anthropic requests were not verified with real credentials. This historical result is not a fresh test run.
+- Added a standard API error response contract.
+- Added safe, consistent validation and HTTP error envelopes. Validation responses do not echo submitted values.
+- Added server-generated request IDs and response headers to support request tracing.
+- Added baseline browser security headers, with HSTS enabled only in production mode.
+- Added bounded, validated configuration for input size, claims, sources, source bytes, redirects, provider/request timeouts and concurrency planning.
+- Wired configured provider timeouts and per-claim source limits into the existing verification service.
+- Introduced provider Protocol interfaces so the verification service is not tied to concrete vendor classes.
+- Preserved the existing verification endpoint and its conservative snippet-based behaviour.
+- Added tests for safe error envelopes, request IDs, security headers and resource-setting bounds.
 
-## Not implemented
+### Phase 2 verification
 
-- Functional frontend; current frontend files are empty placeholders.
-- URL submission and safe full-source retrieval.
-- Social-platform content adapters.
-- Atomic claim extraction from articles/posts.
-- Full-text evidence extraction and source-passage attribution.
-- Content fingerprinting, duplicate clustering and syndication analysis.
-- Strong source-independence assessment beyond the current hostname heuristic.
-- Unified investigation orchestrator and complete structured report.
-- Rate limiting, abuse controls and provider-cost budgets.
-- Persistence, accounts and verification history.
-- End-to-end tests, live provider smoke tests, load tests, monitoring and deployment.
-- Browser extension.
+GitHub Actions run #72 passed on commit d578429791e2ff78bddbe3086523bb7540d6e0a1:
 
-The current verification endpoint assesses search snippets, not full article content. Distinct hostnames do not prove independent ownership or reporting. The endpoint has no authentication or rate limiting and must not be exposed publicly yet.
+- Backend tests: 24 passed.
+- Backend Docker image build: passed.
+
+Run: https://github.com/babzin/qundar/actions/runs/51454911891
+
+This confirms the committed backend foundation and tests build in CI. It does not prove live provider credentials, URL retrieval, frontend behaviour or production deployment.
+
+## Existing implementation boundary
+
+The current verification endpoint still assesses search-result snippets, not full article contents. Distinct hostnames do not prove independent ownership or reporting. The frontend, URL retrieval, social-platform adapters, atomic claim extraction, source deduplication, persistence, authentication, rate limiting, end-to-end testing, deployment and monitoring are not yet implemented.
+
+The endpoint has no authentication or rate limiting and must not be exposed publicly. CORS is not access control.
 
 ## Brand preservation
 
@@ -81,10 +85,8 @@ Preserve and improve working backend code rather than rewriting it for novelty. 
 - Keep secrets out of source control and logs.
 - Do not spend money, enable paid provider usage or deploy without explicit authorisation.
 
-## Phase gates
+## Remaining phase gates
 
-1. Repository audit and architecture — documented.
-2. Core backend foundation.
 3. Input and claim extraction.
 4. Research and source retrieval.
 5. Evidence intelligence.
