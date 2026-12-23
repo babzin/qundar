@@ -71,5 +71,11 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser end-to-end tests
+        run: npm run e2e
+
       - name: Build frontend container
         run: docker build --tag qundar-web:ci .
