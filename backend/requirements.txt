@@ -1,11 +1,9 @@
-# Keep this list limited to dependencies used by the current API.
-# Add database, authentication, queue, scraping, or monitoring packages only
-# when those features are implemented and covered by tests.
-fastapi==0.115.6
-uvicorn[standard]==0.34.0
-python-dotenv==1.0.1
-pydantic==2.10.4
-pydantic-settings==2.6.1
-httpx==0.27.2
-anthropic==0.39.0
+# Direct runtime dependencies. Keep the lockstep API stack current and audit it in CI.
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+python-dotenv==1.2.2
+pydantic==2.14.4
+pydantic-settings==2.16.4
+httpx==0.29.0
+anthropic==2.25.0
 aiohttp==3.14.5
