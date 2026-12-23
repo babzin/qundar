@@ -32,10 +32,10 @@ jobs:
           cache-dependency-path: backend/requirements.txt
 
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install -r requirements-dev.txt
 
       - name: Run backend tests
-        run: python -m unittest discover -s tests -v
+        run: python -m pytest -q
 
       - name: Build backend container
         run: docker build --tag qundar-api:ci .
