@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.core.config import get_settings
+from app.core.security import acquire_investigation_slot, enforce_rate_limit
 from app.models.sources import (
     ResearchSearchRequest,
     ResearchSearchResponse,
@@ -11,7 +12,7 @@ from app.services.research_service import ResearchService
 from app.services.serper_client import SearchProviderError, SerperSearchClient
 from app.services.source_retriever import SafeSourceRetriever
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(enforce_rate_limit), Depends(acquire_investigation_slot)])
 
 
 def get_source_retriever() -> SafeSourceRetriever:
