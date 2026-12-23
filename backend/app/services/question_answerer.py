@@ -66,6 +66,7 @@ class AnthropicQuestionAnswerer:
             for source in evidence.sources
             if source.assessment_status == "assessed"
             and source.relevance in {"high", "medium"}
+            and source.stance in {"supports", "contradicts", "context"}
             and source.evidence_passages
         ]
         try:
