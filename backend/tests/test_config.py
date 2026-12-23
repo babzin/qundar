@@ -36,7 +36,7 @@ class SettingsTests(unittest.TestCase):
 
     def test_accepts_bounded_resource_defaults(self) -> None:
         settings = Settings()
-        self.assertEqual(settings.max_input_chars, 2000)
+        self.assertEqual(settings.max_input_chars, 20000)
         self.assertEqual(settings.max_sources_per_claim, 8)
         self.assertEqual(settings.max_redirects, 3)
 
