@@ -40,6 +40,9 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(settings.max_sources_per_claim, 5)
         self.assertEqual(settings.max_claims_per_investigation, 3)
         self.assertEqual(settings.max_total_sources_per_investigation, 15)
+        self.assertEqual(settings.max_request_body_bytes, 600000)
+        self.assertEqual(settings.rate_limit_requests_per_minute, 10)
+        self.assertEqual(settings.rate_limit_investigations_per_minute, 5)
         self.assertEqual(settings.max_redirects, 3)
 
     def test_rejects_unbounded_resource_configuration(self) -> None:
@@ -49,6 +52,10 @@ class SettingsTests(unittest.TestCase):
             Settings(max_total_sources_per_investigation=1000)
         with self.assertRaises(ValidationError):
             Settings(max_claims_per_investigation=1000)
+        with self.assertRaises(ValidationError):
+            Settings(max_request_body_bytes=100_000_000)
+        with self.assertRaises(ValidationError):
+            Settings(rate_limit_investigations_per_minute=1000)
         with self.assertRaises(ValidationError):
             Settings(max_source_bytes=100_000_000)
         with self.assertRaises(ValidationError):
