@@ -34,7 +34,7 @@ export function VerdictCard({ result, index }: { result: ClaimVerdictResult; ind
         <span>{result.contradicting_source_ids.length} contradicting</span>
         <span>{result.context_source_ids.length} contextual</span>
       </div>
-      <SourceTrail sources={result.evidence.sources} selectedSourceIds={cited} />
+      <SourceTrail sources={result.evidence.sources} selectedSourceIds={cited} selectedLabel="Cited in verdict" />
       <p className="independence-note">
         Source independence has not been established. Repeated content is grouped so it is not mistaken for additional confirmation.
       </p>
