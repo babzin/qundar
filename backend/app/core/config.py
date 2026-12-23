@@ -1,7 +1,7 @@
 from functools import lru_cache
 from urllib.parse import urlsplit
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,9 +19,22 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     environment: str = "development"
     cors_origins: str = ""
+
+    # Provider credentials are optional at startup so health checks remain usable.
     serper_api_key: str | None = None
     anthropic_api_key: str | None = None
     anthropic_model: str = ""
+
+    # Central resource limits. Later retrieval/orchestration stages must consume
+    # these settings rather than inventing unbounded per-request limits.
+    max_input_chars: int = Field(default=2000, ge=12, le=10000)
+    max_claims_per_investigation: int = Field(default=8, ge=1, le=20)
+    max_sources_per_claim: int = Field(default=8, ge=1, le=10)
+    max_source_bytes: int = Field(default=1_000_000, ge=1024, le=5_000_000)
+    max_redirects: int = Field(default=3, ge=0, le=5)
+    request_timeout_seconds: float = Field(default=60.0, ge=5.0, le=120.0)
+    provider_timeout_seconds: float = Field(default=15.0, ge=1.0, le=60.0)
+    max_concurrent_investigations: int = Field(default=3, ge=1, le=20)
 
     @field_validator("cors_origins")
     @classmethod
