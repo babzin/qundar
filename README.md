@@ -38,26 +38,29 @@ Public URLs are not always accessible to automated retrieval. Private, deleted, 
 
 ## Current implementation status
 
-The backend now includes input preparation, claim extraction, source retrieval and search-result research:
+The backend now includes input preparation, claim extraction, source retrieval, search-result research and evidence intelligence:
 
-- Runtime configuration, explicit CORS validation, health endpoints and standard error envelopes.
 - POST /api/v1/investigations/prepare for search, URL and pasted-text input.
-- Provider-backed pasted-text claim extraction with exact-substring validation and bounded output.
-- POST /api/v1/sources/retrieve for submitted public URLs.
-- POST /api/v1/research/search for search plus bounded source retrieval.
-- Public-only DNS resolution, redirect revalidation, standard-port restrictions, timeouts, response-size limits and robots.txt enforcement.
+- Provider-backed extraction of pasted-text claims with exact-substring validation and bounded output.
+- POST /api/v1/sources/retrieve for safe public URL retrieval.
+- POST /api/v1/research/search for bounded search and source retrieval.
+- Public-only DNS resolution, redirect revalidation, standard-port restrictions, response limits and robots.txt enforcement.
 - HTML/XHTML/plain-text extraction with source metadata, platform labels, content hashes and explicit metadata-only/inaccessible states.
-- Bounded concurrent retrieval, provider interfaces, request IDs and baseline security headers.
-- Existing legacy verification endpoint using Serper snippets and Anthropic assessment.
-- Non-root Docker image and GitHub Actions backend test/container build workflow.
+- POST /api/v1/evidence/analyze for source-by-source evidence assessment.
+- Exact and near-duplicate content grouping, canonical URL relationship reporting and duplicate-assessment suppression.
+- Support/contradiction/context/irrelevance assessments, source role, relevance, methodology, rationale and source passages.
+- Exact-quotation validation, publication-age reporting, future-date warnings and explicit non-assessed states.
+- Reports distinguish repeated content but do not claim that distinct sources are independent.
+- Standard error envelopes, request IDs, baseline security headers and replaceable provider interfaces.
+- Existing legacy verification endpoint, non-root Docker image and GitHub Actions workflow.
 
-GitHub Actions run #78 passed 64 backend tests and built the Docker image: https://github.com/babzin/qundar/actions/runs/51456967987
+GitHub Actions run #83 passed 78 backend tests and built the backend Docker image: https://github.com/babzin/qundar/actions/runs/51457665610
 
-PDF, image, video and transcript extraction are not implemented. Social platforms may return only metadata or restrict access; Qundar does not bypass those restrictions. Search requires configured Serper credentials, and no live Serper or Anthropic request has been verified.
+The evidence-analysis endpoint does not produce the final verdict; that is phase 6. Source independence is not established by the current content deduplication. The source assessor has only been tested with deterministic mocks, not live Anthropic credentials.
 
-There is not yet a complete evidence-intelligence or final verdict pipeline. The frontend remains empty, and persistence, authentication, rate limiting, end-to-end tests, deployment and monitoring are not implemented.
+PDF, image, video and transcript extraction are not implemented. Social platforms may return only metadata or restrict access; Qundar does not bypass those restrictions. The frontend remains empty, and persistence, authentication, rate limiting, end-to-end tests, deployment and monitoring are not implemented.
 
-**Qundar is not yet a complete or production-ready product.** The unauthenticated endpoints have no rate limiting and must not be exposed publicly. Claims and retrieved snippets are sent to configured providers; do not submit confidential information.
+**Qundar is not yet a complete or production-ready product.** The unauthenticated endpoints have no rate limiting and must not be exposed publicly. Do not submit confidential information to configured external providers.
 
 ## Brand preservation
 
