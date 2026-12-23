@@ -5,10 +5,21 @@ on:
     paths:
       - "backend/**"
       - "frontend/**"
+      - "docker-compose.yml"
+      - ".env.example"
+      - "DEPLOYMENT.md"
+      - "docs/**"
+      - "README.md"
       - ".github/workflows/backend-ci.yml"
   pull_request:
     paths:
       - "backend/**"
+      - "frontend/**"
+      - "docker-compose.yml"
+      - ".env.example"
+      - "DEPLOYMENT.md"
+      - "docs/**"
+      - "README.md"
       - ".github/workflows/backend-ci.yml"
 
 permissions:
@@ -42,6 +53,10 @@ jobs:
 
       - name: Build backend container
         run: docker build --tag qundar-api:ci .
+
+      - name: Validate Docker Compose configuration
+        working-directory: .
+        run: docker compose config --quiet
 
   frontend-checks:
     runs-on: ubuntu-latest
