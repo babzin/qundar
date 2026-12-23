@@ -13,7 +13,7 @@ def addr_info(address: str, family: int = 2):
     return (family, 1, 6, "", (address, 443))
 
 
-class SourceSafetyTests(unittest.TestCase):
+class SourceSafetyTests(unittest.IsolatedAsyncioTestCase):
     def test_rejects_private_loopback_and_link_local_addresses(self) -> None:
         for address in ("127.0.0.1", "10.0.0.4", "169.254.169.254", "::1"):
             with self.subTest(address=address):
