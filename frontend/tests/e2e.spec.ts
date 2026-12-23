@@ -37,3 +37,14 @@ test("pasted-text fallback submits a block of text", async ({ page }) => {
   await expect(page.getByText("Claim 1")).toBeVisible();
   await expect(page.getByText("Mostly supported")).toBeVisible();
 });
+
+
+test("inaccessible social link is labelled honestly and text fallback remains available", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Question, claim or link").fill("https://facebook.com/private/post");
+  await page.getByRole("button", { name: "Investigate" }).click();
+
+  await expect(page.getByText("Content inaccessible")).toBeVisible();
+  await expect(page.getByText("No checkable claims could be assessed from this submission.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Paste text instead" })).toBeVisible();
+});
