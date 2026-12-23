@@ -77,8 +77,7 @@ async def add_request_context(request: Request, call_next):
         if response is None:
             body = bytearray()
             async for chunk in request.stream():
-                body.extend(chunk)
-                if len(body) > settings.max_request_body_bytes:
+                if len(body) + len(chunk) > settings.max_request_body_bytes:
                     response = JSONResponse(
                         status_code=413,
                         content={
@@ -91,6 +90,7 @@ async def add_request_context(request: Request, call_next):
                         },
                     )
                     break
+                body.extend(chunk)
 
             if response is None:
                 body_bytes = bytes(body)
