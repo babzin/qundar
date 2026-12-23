@@ -2,7 +2,7 @@ import asyncio
 import logging
 from uuid import uuid4
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -196,6 +196,24 @@ async def root() -> dict[str, str]:
 async def health_check() -> dict[str, str]:
     """Liveness check; does not claim database or external-service readiness."""
     return {"status": "ok"}
+
+
+@app.get("/readyz", tags=["system"])
+async def readiness_check() -> dict[str, str]:
+    """Configuration readiness; does not make billable external provider calls."""
+    missing = []
+    if not settings.serper_api_key:
+        missing.append("search_provider")
+    if not settings.anthropic_api_key:
+        missing.append("reasoning_provider")
+    if not settings.anthropic_model:
+        missing.append("reasoning_model")
+    if missing:
+        raise HTTPException(
+            status_code=503,
+            detail="Required provider configuration is incomplete.",
+        )
+    return {"status": "ready"}
 
 
 @app.get("/api/v1/health", tags=["system"])
