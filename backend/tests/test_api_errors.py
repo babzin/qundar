@@ -2,6 +2,7 @@ import unittest
 
 from fastapi.testclient import TestClient
 
+from app.api.v1.verify import get_verification_service
 from app.main import app
 
 
@@ -9,7 +10,12 @@ class ApiErrorResponseTests(unittest.TestCase):
     def setUp(self) -> None:
         self.client = TestClient(app)
 
+    def tearDown(self) -> None:
+        app.dependency_overrides.clear()
+
     def test_validation_error_uses_safe_envelope_and_request_id(self) -> None:
+        # Override provider setup so this test isolates request validation.
+        app.dependency_overrides[get_verification_service] = lambda: object()
         response = self.client.post("/api/v1/verify", json={"claim": "short"})
 
         self.assertEqual(response.status_code, 422)
