@@ -1,52 +1,82 @@
 # Qundar
 
-**A digital claim-verification product concept focused on evidence discovery and transparent source trails.**
+**An evidence-led information verification and explanation product.**
 
-Qundar is intended to help users inspect claims by comparing available reporting and references, then presenting the supporting evidence in a readable format.
+Qundar helps people investigate factual claims, understand what available evidence establishes, and inspect the sources behind an explanation.
 
-## Product direction
+## How Qundar works
 
-The portfolio describes the intended product around these areas:
+Qundar has two equally important ways to start an investigation:
 
-- Multi-source claim research and evidence comparison
-- Content fingerprinting to recognise repeated material
-- A browser extension for bringing verification into the browsing experience
-- Verdict and source-trail interfaces that make evidence easier to inspect
+1. **Search:** enter a question or factual claim.
+2. **Paste a link:** submit a URL to an article, website or public social-media post found online.
 
-These are product goals and portfolio-level descriptions. They should not be interpreted as proof that the workflows are currently implemented or deployed.
+Both paths should enter the same investigation pipeline. Qundar should retrieve accessible context, identify individual checkable claims, search for supporting and contradicting evidence, assess source provenance and independence, and explain the findings in plain language.
+
+Public URLs are not always accessible to automated retrieval. Private, deleted, login-gated, blocked or unsupported content must be identified honestly. Users should be able to paste relevant text as a fallback. Qundar must never claim to have inspected content it could not access.
+
+## Product principles
+
+- Lead with a clear answer, then show the explanation and evidence.
+- Cite sources that were actually retrieved or inspected.
+- Distinguish primary evidence, secondary reporting, repeated/syndicated content and model interpretation.
+- Investigate evidence that supports and challenges a claim.
+- Do not treat search ranking or hostname diversity as proof of source quality or independence.
+- Separate facts, expert interpretation, opinion, prediction and unresolved questions.
+- Make uncertainty and limitations visible.
+- Treat insufficient evidence as a valid outcome; absence of evidence is not proof of falsity.
+- Keep the interface minimal, understandable and accessible. Avoid unnecessary features and tools.
 
 ## Repository layout
 
-- `backend/`: Python FastAPI application and verification services
-- `frontend/`: planned web application structure
-- `chrome-extension/`: planned browser-extension structure
-- `docs/MVP_HANDOFF.md`: current implementation boundary, security notes, and recommended next work
-- `docker-compose.yml`: development orchestration placeholder
+- backend/: Python FastAPI application and current verification services
+- frontend/: planned Next.js application; currently an unimplemented scaffold
+- chrome-extension/: deferred browser-extension scaffold
+- docs/PRODUCT_ARCHITECTURE.md: agreed product and technical architecture
+- docs/REPOSITORY_AUDIT.md: current repository inventory and findings
+- docs/MVP_HANDOFF.md: implementation boundary, security requirements and phase plan
 
 ## Current implementation status
 
-The repository currently contains an initial FastAPI application and a limited claim-verification flow:
+The repository contains an initial FastAPI backend foundation:
 
-- Runtime configuration through environment variables and explicit CORS origin validation
-- Root, liveness and versioned API health endpoints
-- A claim-verification endpoint using Serper search snippets and an Anthropic assessment
-- Validation that model-referenced URLs were actually retrieved
-- Directional verdict safeguards requiring matching assessments from at least two distinct hostnames
-- An insufficient-evidence response when search, source attribution or source diversity is inadequate
-- Unit tests for endpoints, evidence attribution, search-result filtering, source diversity, CORS settings, and bounded search result counts
-- Bounded provider request timeouts and Anthropic retry settings
-- A non-root Docker image definition and a GitHub Actions workflow that runs tests and builds the container
-- A minimal runtime dependency list, with unimplemented database, queue, scraper, and monitoring packages intentionally deferred
+- Runtime configuration through environment variables and explicit CORS origin validation.
+- Root, liveness and versioned API health endpoints.
+- A claim-verification endpoint using Serper search snippets and an Anthropic assessment.
+- Validation that model-referenced URLs were actually returned by search.
+- Conservative verdict safeguards and insufficient-evidence responses.
+- Bounded provider request timeouts and Anthropic retry settings.
+- A non-root Docker image and a GitHub Actions workflow that runs backend tests and builds the container.
 
-The verification flow searches public result snippets through Serper and asks Anthropic to assess those snippets. It checks that model-referenced URLs were actually retrieved and applies conservative source-diversity checks before returning a directional verdict. Provider credentials and a model name must be configured through environment variables.
+The current verification flow assesses search-result snippets, not full article contents. Different hostnames do not prove independent ownership or reporting. The frontend, URL retrieval, social-platform adapters, atomic claim extraction, source deduplication, persistence, authentication, rate limiting, end-to-end testing, deployment and monitoring are not yet implemented.
 
-This is a limited snippet-based assessment, not full-article verification. Different hostnames do not prove independent ownership or reporting. Submitted claims and retrieved snippets are sent to the configured Serper and Anthropic providers; do not submit confidential information. Database persistence, authentication, user history, full-text source extraction, frontend and browser extension are not implemented yet. **All 19 backend tests and the Docker image build passed** in [GitHub Actions run 58](https://github.com/babzin/qundar/actions/runs/49414186184). Live Serper/Anthropic provider integration has not yet been tested with real credentials.
+Pull request #3 introduced the backend foundation and is merged into main. Its recorded GitHub Actions run #58 passed 19 backend tests and built the Docker image. Provider tests used deterministic mocks; live Serper and Anthropic requests have not been verified with real credentials. This is historical CI evidence, not a fresh test run.
 
-This remains an incomplete MVP build, not a production service. The verification endpoint has no authentication or rate limiting and must not be exposed publicly yet. Do not rely on its output for consequential decisions.
+**Qundar is not yet a complete or production-ready product.** The unauthenticated, un-rate-limited verification endpoint must not be exposed publicly. Claims and retrieved snippets are sent to the configured Serper and Anthropic providers; do not submit confidential information.
 
-## Security and privacy considerations
+## Brand preservation
 
-Treat submitted claims, source URLs, user sessions, API credentials and content metadata as untrusted or sensitive inputs. Keep secrets out of source control, validate server-side requests, apply access controls and rate limits before public exposure, and make evidence provenance visible to users. Do not fetch arbitrary search-result URLs until an SSRF-resistant retrieval design is implemented.
+The existing Qundar name, slogan, logo and colour palette are to remain unchanged. Do not replace or approximate the existing brand identity during implementation.
+
+## Development plan
+
+The rebuild is organised into nine phases:
+
+1. Repository audit and architecture.
+2. Core backend foundation.
+3. Input and claim extraction.
+4. Research and source retrieval.
+5. Evidence intelligence.
+6. Verification and reasoning.
+7. Frontend and UX.
+8. Integration, security and QA.
+9. Deployment and production readiness.
+
+See docs/PRODUCT_ARCHITECTURE.md for the detailed architecture and acceptance requirements. See docs/REPOSITORY_AUDIT.md for the inventory and known gaps.
+
+## Security and privacy
+
+Treat submitted claims, URLs, user sessions, API credentials and retrieved content as untrusted or sensitive inputs. Do not fetch arbitrary URLs until SSRF-resistant retrieval is implemented. Apply server-side validation, request limits, abuse protection, provider-cost controls and explicit retention/deletion rules before public exposure. Do not bypass platform access controls. Keep secrets out of source control and logs.
 
 ## Author
 
