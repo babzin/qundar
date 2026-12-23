@@ -1,7 +1,8 @@
 from typing import Protocol
 
 from app.models.investigation import ClaimExtractionResult
-from app.models.evidence import ModelEvidenceAssessment
+from app.models.evidence import ModelEvidenceAssessment, EvidenceIntelligenceReport
+from app.models.reasoning import VerdictAssessment, QuestionAnswerAssessment
 from app.models.schemas import EvidenceSource, ModelAssessment
 
 
@@ -37,3 +38,16 @@ class EvidenceAssessmentProvider(Protocol):
         extraction_method: str | None,
     ) -> ModelEvidenceAssessment:
         """Assess one retrieved source and quote only exact evidence passages."""
+
+class VerdictReasoningProvider(Protocol):
+    async def reason(
+        self, claim: str, evidence: EvidenceIntelligenceReport
+    ) -> VerdictAssessment:
+        """Produce a conservative verdict from validated source evidence."""
+
+
+class QuestionAnswerProvider(Protocol):
+    async def answer(
+        self, question: str, evidence: EvidenceIntelligenceReport
+    ) -> QuestionAnswerAssessment:
+        """Answer a question using only validated evidence passages."""
