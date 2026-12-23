@@ -68,6 +68,21 @@ class InvestigationPreparationApiTests(unittest.TestCase):
         self.assertEqual(len(response.json()["claims"]), 1)
         self.assertEqual(response.json()["claims"][0]["checkability"], "checkable")
 
+    def test_text_extraction_reports_missing_provider(self) -> None:
+        app.dependency_overrides[get_input_preparation_service] = lambda: (
+            InputPreparationService()
+        )
+        response = self.client.post(
+            "/api/v1/investigations/prepare",
+            json={
+                "input_type": "text",
+                "input": "A sufficiently long paragraph with a factual claim.",
+            },
+        )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["error"]["code"], "http_error")
+
     def test_rejects_non_http_url_scheme(self) -> None:
         response = self.client.post(
             "/api/v1/investigations/prepare",
