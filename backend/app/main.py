@@ -13,7 +13,7 @@ from app.api.v1.investigations import router as investigations_router
 from app.api.v1.sources import router as sources_router
 from app.api.v1.verify import router as verify_router
 from app.core.config import get_settings
-from app.core.security import InMemorySlidingWindowLimiter
+from app.core.security import InMemorySlidingWindowLimiter, RequestBodySizeLimitMiddleware
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -74,36 +74,6 @@ async def add_request_context(request: Request, call_next):
                         },
                     )
 
-        if response is None:
-            body = bytearray()
-            async for chunk in request.stream():
-                if len(body) + len(chunk) > settings.max_request_body_bytes:
-                    response = JSONResponse(
-                        status_code=413,
-                        content={
-                            "error": {
-                                "code": "request_too_large",
-                                "message": "The request body exceeds the configured size limit.",
-                                "details": None,
-                            },
-                            "request_id": request_id,
-                        },
-                    )
-                    break
-                body.extend(chunk)
-
-            if response is None:
-                body_bytes = bytes(body)
-                delivered = False
-
-                async def receive_body():
-                    nonlocal delivered
-                    if delivered:
-                        return {"type": "http.request", "body": b"", "more_body": False}
-                    delivered = True
-                    return {"type": "http.request", "body": body_bytes, "more_body": False}
-
-                request._receive = receive_body
 
     if response is None:
         response = await call_next(request)
@@ -201,6 +171,11 @@ if settings.allowed_origins:
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
     )
+
+app.add_middleware(
+    RequestBodySizeLimitMiddleware,
+    max_bytes=settings.max_request_body_bytes,
+)
 
 app.include_router(verify_router, prefix="/api/v1", tags=["verification"])
 app.include_router(investigations_router, prefix="/api/v1", tags=["investigations"])
