@@ -25,6 +25,19 @@ def make_source(url: str, text: str, canonical: str | None = None):
 
 
 class ContentDeduplicatorTests(unittest.TestCase):
+    def test_same_url_occurrences_receive_distinct_source_ids_and_are_deduplicated(self) -> None:
+        text = "The same source was returned twice by the search provider."
+        result = ContentDeduplicator().cluster(
+            [
+                make_source("https://same.example/story", text),
+                make_source("https://same.example/story", text),
+            ]
+        )
+
+        self.assertNotEqual(result.source_ids[0], result.source_ids[1])
+        self.assertEqual(len(set(result.content_group_ids.values())), 1)
+        self.assertIn(result.source_ids[1], result.duplicate_of)
+
     def test_groups_exact_duplicate_content(self) -> None:
         text = "This is a sufficiently long article passage about a public policy decision."
         sources = [
