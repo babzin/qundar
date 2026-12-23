@@ -3,6 +3,7 @@ import asyncio
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.core.config import get_settings
+from app.core.security import acquire_investigation_slot, enforce_rate_limit
 from app.models.investigation import (
     InvestigationInputRequest,
     PreparedInvestigation,
@@ -22,7 +23,7 @@ from app.services.serper_client import SearchProviderError, SerperSearchClient
 from app.services.source_retriever import SafeSourceRetriever
 from app.services.verdict_reasoner import AnthropicVerdictReasoner, VerdictReasoningService
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(enforce_rate_limit), Depends(acquire_investigation_slot)])
 
 
 def get_claim_extractor() -> AnthropicClaimExtractor | None:
