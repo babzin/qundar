@@ -47,7 +47,7 @@ class InMemorySlidingWindowLimiter:
         window_seconds: float = 60,
     ) -> RateLimitDecision:
         limit = max(1, limit)
-        window_seconds = max(1.0, float(window_seconds))
+        window_seconds = max(0.001, float(window_seconds))
         now = time.monotonic()
 
         async with self._lock:
