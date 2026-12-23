@@ -200,6 +200,61 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.retrieval_status, "inaccessible")
         self.assertEqual(result.error_code, "content_too_large")
 
+    async def test_follows_safe_redirect_and_records_final_url(self) -> None:
+        body = b"<html><head><title>Redirected page</title></head><body><p>Final article content.</p></body></html>"
+        session = FakeSession(
+            [
+                FakeResponse(302, {"Location": "/final"}),
+                FakeResponse(200, {"Content-Type": "text/html"}, body),
+            ]
+        )
+        retriever = SafeSourceRetriever(
+            session_factory=FakeSessionFactory(session),
+            connector_factory=lambda **kwargs: None,
+        )
+
+        result = await retriever.fetch("https://example.com/start")
+
+        self.assertEqual(result.retrieval_status, "retrieved")
+        self.assertEqual(result.final_url, "https://example.com/final")
+        self.assertEqual(len(session.calls), 2)
+
+    async def test_uses_metadata_only_when_page_body_is_not_exposed(self) -> None:
+        body = (
+            b'<html><head><title>Social post</title>'
+            b'<meta property="og:description" content="The post description.">'
+            b'</head><body><script>dynamic content</script></body></html>'
+        )
+        session = FakeSession(
+            [FakeResponse(200, {"Content-Type": "text/html"}, body)]
+        )
+        retriever = SafeSourceRetriever(
+            session_factory=FakeSessionFactory(session),
+            connector_factory=lambda **kwargs: None,
+        )
+
+        result = await retriever.fetch("https://www.tiktok.com/@user/video/1")
+
+        self.assertEqual(result.retrieval_status, "retrieved")
+        self.assertEqual(result.platform, "tiktok")
+        self.assertEqual(result.extraction_method, "metadata_only")
+        self.assertEqual(result.text, "The post description.")
+        self.assertTrue(any("Only page metadata" in item for item in result.limitations))
+
+    async def test_reports_unsupported_content_type(self) -> None:
+        session = FakeSession(
+            [FakeResponse(200, {"Content-Type": "application/pdf"}, b"%PDF")]
+        )
+        retriever = SafeSourceRetriever(
+            session_factory=FakeSessionFactory(session),
+            connector_factory=lambda **kwargs: None,
+        )
+
+        result = await retriever.fetch("https://example.com/report.pdf")
+
+        self.assertEqual(result.retrieval_status, "inaccessible")
+        self.assertEqual(result.error_code, "unsupported_content_type")
+
     async def test_reports_access_restricted_without_bypassing(self) -> None:
         session = FakeSession([FakeResponse(403, {})])
         retriever = SafeSourceRetriever(
