@@ -11,7 +11,7 @@ Requirements: Docker Engine and the Docker Compose plugin.
    ```
 
 2. Add valid `QUNDAR_SERPER_API_KEY`, `QUNDAR_ANTHROPIC_API_KEY` and `QUNDAR_ANTHROPIC_MODEL` values to `.env`. Keep the file private and out of version control.
-3. Confirm `QUNDAR_CORS_ORIGINS=http://localhost:3000` and `NEXT_PUBLIC_QUNDAR_API_URL=http://localhost:8000/api/v1` for local use.
+3. Confirm `QUNDAR_CORS_ORIGINS=http://127.0.0.1:3000` and `NEXT_PUBLIC_QUNDAR_API_URL=http://127.0.0.1:8000/api/v1` for local use.
 4. Validate the Compose configuration and start both containers:
 
    ```bash
@@ -19,7 +19,7 @@ Requirements: Docker Engine and the Docker Compose plugin.
    docker compose up --build -d
    ```
 
-5. Open http://localhost:3000.
+5. Open http://127.0.0.1:3000.
 
 The API liveness endpoint is http://localhost:8000/healthz. The readiness endpoint is http://localhost:8000/readyz. Readiness checks whether provider credentials and a model name are configured; it does not make external requests or prove provider connectivity. Without provider configuration, the frontend can load but investigations return a configuration error.
 
