@@ -90,7 +90,8 @@ class VerdictReasoningTests(unittest.IsolatedAsyncioTestCase):
         evidence = report(
             [
                 source("one", "group-1", "supports", role="primary"),
-                source("two", "group-2", "context"),
+                source("two", "group-2", "supports"),
+                source("three", "group-3", "context"),
             ]
         )
         result = await VerdictReasoningService(
