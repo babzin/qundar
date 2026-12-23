@@ -15,7 +15,10 @@ from app.models.sources import SourceRetrievalResult
 
 
 def detect_source_platform(url: str) -> str:
-    try:\n        hostname = (urlsplit(url).hostname or "").lower().removeprefix("www.")\n    except ValueError:\n        return "website"
+    try:
+        hostname = (urlsplit(url).hostname or "").lower().removeprefix("www.")
+    except ValueError:
+        return "website"
     if hostname == "x.com" or hostname.endswith(".x.com") or hostname == "twitter.com" or hostname.endswith(".twitter.com"):
         return "x"
     if hostname == "facebook.com" or hostname.endswith(".facebook.com") or hostname == "fb.watch":
