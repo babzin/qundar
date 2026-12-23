@@ -1,6 +1,7 @@
 from typing import Protocol
 
 from app.models.investigation import ClaimExtractionResult
+from app.models.evidence import ModelEvidenceAssessment
 from app.models.schemas import EvidenceSource, ModelAssessment
 
 
@@ -23,3 +24,16 @@ class ClaimExtractionProvider(Protocol):
         self, text: str, max_claims: int = 8
     ) -> ClaimExtractionResult:
         """Extract only claims that are present in the supplied text."""
+
+class EvidenceAssessmentProvider(Protocol):
+    async def assess_source(
+        self,
+        claim: str,
+        title: str,
+        url: str,
+        publisher: str | None,
+        published_at: str | None,
+        source_text: str,
+        extraction_method: str | None,
+    ) -> ModelEvidenceAssessment:
+        """Assess one retrieved source and quote only exact evidence passages."""
