@@ -3,7 +3,7 @@
 **Product:** Qundar  
 **Repository:** https://github.com/babzin/qundar  
 **Current development branch:** feat/production-mvp-hardening  
-**Phase status:** Phases 1–4 complete. Phase 5 is next.
+**Phase status:** Phases 1–5 complete. Phase 6 is next.
 
 ## Product definition
 
