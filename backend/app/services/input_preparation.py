@@ -5,13 +5,14 @@ from app.models.investigation import (
     ExtractedClaim,
     InvestigationInputRequest,
     PreparedInvestigation,
+    validate_http_url,
 )
-from app.services.claim_extractor import AnthropicClaimExtractor
+from app.services.contracts import ClaimExtractionProvider
 
 
 QUESTION_STARTERS = re.compile(
     r"^(who|what|when|where|why|how|is|are|am|was|were|do|does|did|can|could|"
-    r"would|should|will|has|have|had)\b",
+    r"would|should|will|has|have|had)\\b",
     re.IGNORECASE,
 )
 
@@ -19,7 +20,7 @@ QUESTION_STARTERS = re.compile(
 class InputPreparationService:
     def __init__(
         self,
-        claim_extractor: AnthropicClaimExtractor | None = None,
+        claim_extractor: ClaimExtractionProvider | None = None,
         max_claims: int = 8,
         max_search_chars: int = 2000,
     ) -> None:
@@ -29,19 +30,17 @@ class InputPreparationService:
 
     @staticmethod
     def _normalise_url(value: str) -> str:
-        candidate = value.strip()
-        if candidate.lower().startswith("www."):
-            candidate = "https://" + candidate
+        candidate = validate_http_url(value)
         parsed = urlsplit(candidate)
         scheme = parsed.scheme.lower()
         hostname = (parsed.hostname or "").lower()
+        if ":" in hostname and not hostname.startswith("["):
+            hostname = f"[{hostname}]"
         port = parsed.port
         if port and not ((scheme == "https" and port == 443) or (scheme == "http" and port == 80)):
             netloc = f"{hostname}:{port}"
         else:
             netloc = hostname
-        if parsed.username or parsed.password:
-            raise ValueError("URLs containing embedded credentials are not accepted.")
         return urlunsplit((scheme, netloc, parsed.path or "/", parsed.query, ""))
 
     @staticmethod
