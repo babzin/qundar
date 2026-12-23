@@ -267,7 +267,11 @@ class VerdictReasoningService:
                 and source.stance == "contradicts"
                 for source in eligible
             )
-            if len(all_groups) < 2 or not (has_older_support and has_newer_contradiction):
+            if (
+                len(all_groups) < 2
+                or not (has_older_support and has_newer_contradiction)
+                or not (has_primary_support or has_primary_contradiction)
+            ):
                 verdict = "insufficient_evidence"
                 guardrail = (
                     "An outdated verdict requires older supporting information and newer contradictory evidence."
