@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from uuid import uuid4
 
@@ -12,6 +13,7 @@ from app.api.v1.investigations import router as investigations_router
 from app.api.v1.sources import router as sources_router
 from app.api.v1.verify import router as verify_router
 from app.core.config import get_settings
+from app.core.security import InMemorySlidingWindowLimiter
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -26,19 +28,96 @@ app = FastAPI(
     redoc_url=None if is_production else "/redoc",
     openapi_url=None if is_production else "/openapi.json",
 )
+app.state.rate_limiter = InMemorySlidingWindowLimiter(
+    max_keys=settings.rate_limit_max_clients
+)
+app.state.investigation_semaphore = asyncio.Semaphore(
+    settings.max_concurrent_investigations
+)
 
 
 @app.middleware("http")
 async def add_request_context(request: Request, call_next):
-    """Attach a server-generated request ID and baseline browser protections."""
+    """Enforce request size and attach request/security/rate-limit headers."""
     request_id = uuid4().hex
     request.state.request_id = request_id
-    response = await call_next(request)
+    response = None
+
+    if request.method in {"POST", "PUT", "PATCH"}:
+        content_length = request.headers.get("content-length")
+        if content_length:
+            try:
+                declared_length = int(content_length)
+            except ValueError:
+                response = JSONResponse(
+                    status_code=400,
+                    content={
+                        "error": {
+                            "code": "invalid_content_length",
+                            "message": "The request Content-Length header is invalid.",
+                            "details": None,
+                        },
+                        "request_id": request_id,
+                    },
+                )
+            else:
+                if declared_length > settings.max_request_body_bytes:
+                    response = JSONResponse(
+                        status_code=413,
+                        content={
+                            "error": {
+                                "code": "request_too_large",
+                                "message": "The request body exceeds the configured size limit.",
+                                "details": None,
+                            },
+                            "request_id": request_id,
+                        },
+                    )
+
+        if response is None:
+            body = bytearray()
+            async for chunk in request.stream():
+                body.extend(chunk)
+                if len(body) > settings.max_request_body_bytes:
+                    response = JSONResponse(
+                        status_code=413,
+                        content={
+                            "error": {
+                                "code": "request_too_large",
+                                "message": "The request body exceeds the configured size limit.",
+                                "details": None,
+                            },
+                            "request_id": request_id,
+                        },
+                    )
+                    break
+
+            if response is None:
+                body_bytes = bytes(body)
+                delivered = False
+
+                async def receive_body():
+                    nonlocal delivered
+                    if delivered:
+                        return {"type": "http.request", "body": b"", "more_body": False}
+                    delivered = True
+                    return {"type": "http.request", "body": body_bytes, "more_body": False}
+
+                request._receive = receive_body
+
+    if response is None:
+        response = await call_next(request)
+
     response.headers["X-Request-ID"] = request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if request.url.path.startswith("/api/v1/"):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Robots-Tag"] = "noindex"
+    for name, value in getattr(request.state, "rate_limit_headers", {}).items():
+        response.headers[name] = value
     if is_production:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
@@ -120,7 +199,7 @@ if settings.allowed_origins:
         allow_origins=settings.allowed_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type", "Authorization"],
+        allow_headers=["Content-Type"],
     )
 
 app.include_router(verify_router, prefix="/api/v1", tags=["verification"])
