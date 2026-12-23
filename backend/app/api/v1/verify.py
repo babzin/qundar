@@ -25,11 +25,16 @@ def get_verification_service() -> VerificationService:
         )
 
     return VerificationService(
-        search_client=SerperSearchClient(settings.serper_api_key),
+        search_client=SerperSearchClient(
+            settings.serper_api_key,
+            timeout_seconds=settings.provider_timeout_seconds,
+        ),
         assessor=AnthropicAssessor(
             settings.anthropic_api_key,
             settings.anthropic_model,
+            timeout_seconds=max(settings.provider_timeout_seconds, 10.0),
         ),
+        search_limit=settings.max_sources_per_claim,
     )
 
 
