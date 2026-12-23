@@ -81,9 +81,23 @@ The product name remains Qundar. No slogan or logo was created, replaced or rewr
 
 **Qundar is not yet production-ready or publicly deployed.** Phase 9—deployment preparation and final production acceptance—remains.
 
-## Local development
+## Run locally with Docker Compose
 
-See [frontend setup](frontend/README.md) for web development. Backend setup and environment variables are documented in `backend/.env.example` and `docs/SECURITY.md`.
+1. Copy `.env.example` to `.env`.
+2. Add valid Serper and Anthropic credentials and a model name to `.env`.
+3. Run `docker compose config --quiet`.
+4. Start the application with `docker compose up --build -d`.
+5. Open http://127.0.0.1:3000.
+
+The API liveness check is http://127.0.0.1:8000/healthz. Configuration readiness is http://127.0.0.1:8000/readyz. Without provider credentials, the UI can load but investigations will not run. Stop the stack with `docker compose down`.
+
+For frontend-only development, see [frontend setup](frontend/README.md). Backend variables are documented in `backend/.env.example`.
+
+## Deployment documentation
+
+- [Deployment guide](docs/DEPLOYMENT.md)
+- [Production acceptance checklist](docs/PRODUCTION_CHECKLIST.md)
+- [Security controls and limitations](docs/SECURITY.md)
 
 ## Author
 
