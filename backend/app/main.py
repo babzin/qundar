@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api.v1.verify import router as verify_router
+from app.api.v1.investigations import router as investigations_router\nfrom app.api.v1.verify import router as verify_router
 from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -120,7 +120,7 @@ if settings.allowed_origins:
         allow_headers=["Content-Type", "Authorization"],
     )
 
-app.include_router(verify_router, prefix="/api/v1", tags=["verification"])
+app.include_router(verify_router, prefix="/api/v1", tags=["verification"])\napp.include_router(investigations_router, prefix="/api/v1", tags=["investigations"])
 
 
 @app.get("/", tags=["system"])
