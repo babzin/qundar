@@ -55,6 +55,12 @@ async def search_and_retrieve(
     request: ResearchSearchRequest,
     service: ResearchService = Depends(get_research_service),
 ) -> ResearchSearchResponse:
+    settings = get_settings()
+    if request.limit > settings.max_sources_per_claim:
+        raise HTTPException(
+            status_code=413,
+            detail="The requested source count exceeds the configured per-claim limit.",
+        )
     try:
         return await service.search_and_retrieve(
             request.query,
