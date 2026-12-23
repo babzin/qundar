@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.models.sources import ResearchedSource
 
@@ -27,6 +27,26 @@ SourceRelationshipType = Literal[
 class EvidenceAnalysisRequest(BaseModel):
     claim: str = Field(min_length=8, max_length=2000)
     sources: list[ResearchedSource] = Field(min_length=1, max_length=10)
+
+    @field_validator("claim")
+    @classmethod
+    def normalize_claim(cls, value: str) -> str:
+        normalized = value.strip()
+        if len(normalized) < 8:
+            raise ValueError("Claim must contain at least 8 non-whitespace characters.")
+        return normalized
+
+    @model_validator(mode="after")
+    def bound_source_text(self):
+        total_chars = 0
+        for source in self.sources:
+            source_chars = len(source.retrieval.text)
+            if source_chars > 100000:
+                raise ValueError("Each source must be limited to 100000 characters.")
+            total_chars += source_chars
+        if total_chars > 500000:
+            raise ValueError("Combined source text must be limited to 500000 characters.")
+        return self
 
 
 class EvidencePassage(BaseModel):
