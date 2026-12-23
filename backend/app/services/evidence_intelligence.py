@@ -1,5 +1,4 @@
 import asyncio
-import hashlib
 from datetime import date, datetime, timezone
 
 from app.models.evidence import (
@@ -9,13 +8,13 @@ from app.models.evidence import (
 )
 from app.models.sources import ResearchedSource
 from app.services.content_deduplicator import ContentDeduplicator
-from app.services.evidence_assessor import EvidenceAssessmentProviderError
+from app.services.contracts import EvidenceAssessmentProvider
 
 
 class EvidenceIntelligenceService:
     def __init__(
         self,
-        assessor,
+        assessor: EvidenceAssessmentProvider,
         deduplicator: ContentDeduplicator | None = None,
         max_concurrent_assessments: int = 3,
         max_source_chars: int = 12000,
@@ -185,7 +184,7 @@ class EvidenceIntelligenceService:
             valid_passages = [
                 passage
                 for passage in assessment.evidence_passages
-                if passage.quote and passage.quote in retrieval.text
+                if passage.quote and passage.quote in retrieval.text[: self.max_source_chars]
             ]
             source_limitations = list(assessment.limitations)
             if truncated:
@@ -248,7 +247,12 @@ class EvidenceIntelligenceService:
                 "Metadata-only pages provide limited evidence and should not be treated as full source content."
             )
 
-        distinct_groups = len(set(deduplication.content_group_ids.values()))
+        retrieved_group_ids = {
+            deduplication.content_group_ids[self._source_id(source)]
+            for source in sources
+            if source.retrieval.retrieval_status == "retrieved" and source.retrieval.text
+        }
+        distinct_groups = len(retrieved_group_ids)
         return EvidenceIntelligenceReport(
             claim=claim,
             sources=complete_sources,
