@@ -1,6 +1,6 @@
 # Qundar product and technical architecture
 
-**Status:** Phases 1–8 implemented on the development branch  
+**Status:** All nine code-side phases implemented on the development branch; production acceptance remains outstanding  
 **Repository:** https://github.com/babzin/qundar  
 **Implementation branch:** feat/production-mvp-hardening  
 **Product name:** Qundar
@@ -302,3 +302,14 @@ The initial limiter and semaphore are process-local. The backend container expli
 The API adds request IDs, no-store response headers and baseline security headers. The frontend adds a Content Security Policy and browser security headers. CI runs Python and npm dependency audits, 109 backend tests, six Playwright browser tests and both container builds. Run #231 is the acceptance record.
 
 No live provider smoke test, external penetration test or labelled real-world verdict calibration has been completed. Those remain launch blockers, not claims of completed verification.
+
+
+## Phase 9 implementation notes — deployment preparation
+
+The repository now includes a root Docker Compose stack for local integration, a root `.env.example`, a deployment guide, a production acceptance checklist and per-image `.dockerignore` files. Compose binds the web and API ports to loopback only; it is not a public TLS deployment. Both containers run as non-root, drop Linux capabilities, set no-new-privileges and have bounded PID counts.
+
+The API exposes `/healthz` for liveness and `/readyz` for provider-configuration readiness. Readiness checks only for configured provider keys and a model name; it does not make external provider calls. The backend container explicitly uses one Uvicorn worker, matching the process-local rate limiter/semaphore design.
+
+CI run #276 passed 109 backend tests and 9 subtests, Python and npm dependency audits, frontend type-check/build, six Playwright browser tests, both Docker image builds and `docker compose config --quiet`.
+
+No cloud target was selected, no public deployment was performed, and no live provider credentials were available for smoke tests. Thus the code-side deployment phase is prepared, but production acceptance is not complete.
