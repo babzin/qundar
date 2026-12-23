@@ -14,6 +14,21 @@ from app.models.investigation import validate_http_url
 from app.models.sources import SourceRetrievalResult
 
 
+def detect_source_platform(url: str) -> str:
+    hostname = (urlsplit(url).hostname or "").lower().removeprefix("www.")
+    if hostname == "x.com" or hostname.endswith(".x.com") or hostname == "twitter.com" or hostname.endswith(".twitter.com"):
+        return "x"
+    if hostname == "facebook.com" or hostname.endswith(".facebook.com") or hostname == "fb.watch":
+        return "facebook"
+    if hostname == "instagram.com" or hostname.endswith(".instagram.com"):
+        return "instagram"
+    if hostname == "tiktok.com" or hostname.endswith(".tiktok.com"):
+        return "tiktok"
+    if hostname == "youtube.com" or hostname.endswith(".youtube.com") or hostname == "youtu.be":
+        return "youtube"
+    return "website"
+
+
 class UnsafeDestinationError(OSError):
     """Raised when a URL resolves to a non-public network destination."""
 
@@ -238,6 +253,7 @@ class SafeSourceRetriever:
         return SourceRetrievalResult(
             url=url,
             final_url=final_url,
+            platform=detect_source_platform(final_url or url),
             content_type=content_type,
             http_status=http_status,
             retrieved_at=datetime.now(timezone.utc).isoformat(),
@@ -354,6 +370,7 @@ class SafeSourceRetriever:
         return SourceRetrievalResult(
             url=url,
             final_url=final_url,
+            platform=detect_source_platform(final_url),
             canonical_url=canonical_url,
             title=title[:500],
             publisher=publisher[:200],
