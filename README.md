@@ -53,8 +53,10 @@ The development branch now contains the full testable MVP workflow:
 - Provide a responsive one-screen interface with loading, error, partial and insufficient-evidence states.
 - Enforce request-size limits, per-client rate limits, concurrency limits and per-investigation source/time budgets.
 - Build non-root backend and frontend Docker images.
+- Validate a local Docker Compose stack with loopback-only ports, health checks and container hardening.
+- Provide separate liveness and provider-configuration readiness endpoints.
 
-GitHub Actions run [#231](https://github.com/babzin/qundar/actions/runs/51464214852) passed:
+GitHub Actions run [#276](https://github.com/babzin/qundar/actions/runs/51465800041) passed:
 - 109 backend tests and 9 subtests.
 - Python dependency audit.
 - Frontend npm dependency audit.
@@ -79,7 +81,7 @@ See [Security and launch requirements](docs/SECURITY.md) and the [MVP handoff](d
 
 The product name remains Qundar. No slogan or logo was created, replaced or rewritten, and no brand palette was invented. The tracked repository does not contain a usable original Qundar logo, confirmed slogan or colour tokens. The frontend therefore uses browser/system colours and displays the product name as text only; original brand assets must be integrated verbatim when their source files and values are available. Existing favicon/logo placeholders were left untouched.
 
-**Qundar is not yet production-ready or publicly deployed.** Phase 9—deployment preparation and final production acceptance—remains.
+**The nine code-side phases are complete on the development branch, but Qundar is not yet production-ready or publicly deployed.** Final production acceptance still requires valid provider credentials, a confirmed deployment target, live provider smoke tests, deployment-specific security review and verdict evaluation against labelled real-world cases.
 
 ## Run locally with Docker Compose
 
