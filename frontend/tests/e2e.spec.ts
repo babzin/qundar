@@ -48,3 +48,13 @@ test("inaccessible social link is labelled honestly and text fallback remains av
   await expect(page.getByText("No checkable claims could be assessed from this submission.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Paste text instead" })).toBeVisible();
 });
+
+
+test("mobile layout fits a narrow viewport without horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByLabel("Question, claim or link")).toBeVisible();
+
+  const bodyWidth = await page.locator("body").evaluate((element) => element.scrollWidth);
+  expect(bodyWidth).toBeLessThanOrEqual(390);
+});
