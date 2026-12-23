@@ -1,6 +1,6 @@
 # Qundar product and technical architecture
 
-**Status:** Phase 1 architecture baseline  
+**Status:** Phases 1–7 implemented on the development branch  
 **Repository:** https://github.com/babzin/qundar  
 **Implementation branch:** feat/production-mvp-hardening  
 **Product name:** Qundar
@@ -284,3 +284,10 @@ The unified investigation endpoint supports four entry paths: search question, s
 The verdict reasoner proposes one of the defined nuanced outcomes. A deterministic guardrail layer checks whether the evidence meets minimum requirements for that outcome: multiple distinct content groups, model-assessed primary-source role where required, contradictory/contextual evidence, and older/newer evidence for an outdated result. If safeguards fail, Qundar downgrades to insufficient evidence. These are conservative initial rules, not a calibrated truth score.
 
 Question answers and claim reports only reference source IDs present in the evidence report. Unknown references are discarded. Each investigation is bounded to three claims, five sources per claim, fifteen total research sources and a 180-second request deadline. Source independence remains explicitly unestablished.
+
+
+## Phase 7 implementation notes
+
+The Next.js frontend is intentionally one-screen and task-focused: a single search/link input, an optional pasted-text fallback, one investigation action, and a structured evidence result. It presents question answers, claim verdicts, exact source passages, source metadata and limitations without introducing accounts, history, dashboards or social features.
+
+The interface uses system/browser colours and plain product-name text only. The repository has no usable original Qundar logo, confirmed slogan or brand tokens; no replacement branding was created. Existing logo/favicon placeholders were left untouched. Original owner-provided assets and palette values must be reused verbatim when made available.
