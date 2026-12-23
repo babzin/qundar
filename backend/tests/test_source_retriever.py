@@ -20,6 +20,15 @@ class SourceSafetyTests(unittest.TestCase):
                 with self.assertRaises(UnsafeDestinationError):
                     _public_ip_records("example.test", 443, [addr_info(address)])
 
+    async def test_public_only_resolver_blocks_local_and_accepts_public_ip(self) -> None:
+        from app.services.source_retriever import PublicOnlyResolver
+
+        resolver = PublicOnlyResolver()
+        with self.assertRaises(UnsafeDestinationError):
+            await resolver.resolve("127.0.0.1", 80)
+        records = await resolver.resolve("8.8.8.8", 443)
+        self.assertEqual(records[0]["host"], "8.8.8.8")
+
     def test_accepts_public_dns_address(self) -> None:
         records = _public_ip_records("example.test", 443, [addr_info("8.8.8.8")])
         self.assertEqual(records[0]["host"], "8.8.8.8")
@@ -202,6 +211,18 @@ class SourceRetrieverTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result.retrieval_status, "inaccessible")
         self.assertEqual(result.error_code, "access_restricted")
+
+    async def test_inaccessible_social_source_is_labelled(self) -> None:
+        session = FakeSession([FakeResponse(403, {})])
+        retriever = SafeSourceRetriever(
+            session_factory=FakeSessionFactory(session),
+            connector_factory=lambda **kwargs: None,
+        )
+
+        result = await retriever.fetch("https://www.instagram.com/p/example")
+
+        self.assertEqual(result.retrieval_status, "inaccessible")
+        self.assertEqual(result.platform, "instagram")
 
 
 if __name__ == "__main__":
