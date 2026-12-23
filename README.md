@@ -51,7 +51,7 @@ Qundar now has a working backend investigation workflow and a minimal Next.js fr
 
 The frontend lives in `frontend/`. See [frontend setup](frontend/README.md) for local development and API configuration.
 
-GitHub Actions run #92 passed 100 backend tests, backend and frontend Docker builds, frontend TypeScript type-checking and frontend production build: https://github.com/babzin/qundar/actions/runs/51460474992
+GitHub Actions run #92 passed 100 backend tests, backend and frontend Docker builds, frontend TypeScript type-checking and frontend production build: https://github.com/babzin/qundar/actions/runs/51460769272
 
 Live provider integration, verdict calibration against labelled real-world cases, browser end-to-end tests, authentication, rate limiting, persistence, monitoring and deployment remain outstanding.
 
