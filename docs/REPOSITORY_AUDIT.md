@@ -1,110 +1,169 @@
-# Qundar Repository Audit
+# Qundar repository audit
 
-**Audit date:** 14 December 2026  
+**Audit date:** 23 December 2026  
 **Repository:** https://github.com/babzin/qundar  
-**Reviewed ref:** `main` at `f7fd511168b71998c5f6cc676ef1b815d3c56b85`  
-**Status:** Concept/scaffold only; not a runnable MVP.
+**Audited base:** main at 2c9c5f692e67db054774229e7ba017fe73b8b80f  
+**Working branch:** feat/production-mvp-hardening  
+**Phase:** 1 — repository audit and architecture  
+**Status:** Backend foundation exists; complete product is not implemented.
 
 ## Executive summary
 
-Qundar is described as a digital claim-verification product concept. The repository currently contains a directory structure and dependency declarations, but almost no application implementation. It must not be represented as a completed, deployed, or production-ready product.
+Qundar is an evidence-led claim-verification and information-explanation product. The agreed first-release experience has two equally important entry paths: users can search by entering a question/claim, or paste a URL from the web or public social media. Both paths should enter one investigation pipeline that retrieves accessible context, extracts checkable claims, searches for supporting and contradicting evidence, assesses provenance and source independence, and returns a clear explanation with traceable sources and limitations.
 
-## Repository evidence
+The repository is no longer accurately described as a scaffold-only project. It contains a working initial FastAPI backend foundation, provider adapters, verification logic, unit tests, a non-root Dockerfile and backend CI. However, it remains an incomplete product: the frontend is effectively empty, source retrieval is not implemented, verification relies on search snippets, and public-service safeguards and end-to-end product workflows are missing.
 
-A recursive Git tree inspection found:
+## Repository inventory
 
-- 90 tracked files in total.
-- 86 tracked files are zero bytes.
-- 4 tracked files contain any bytes:
-  - `.gitignore` (94 bytes)
-  - `README.md` (2,276 bytes)
-  - `backend/requirements.txt` (539 bytes)
-  - `frontend/app/page.tsx` (1 byte; effectively an empty entry point)
+The recursive tree at the audited base contains 100 tracked file entries:
 
-Important zero-byte files include:
+- 76 files are zero bytes.
+- 23 files contain substantive content.
+- 1 file, frontend/app/page.tsx, contains only one byte and is effectively empty.
 
-- Backend entry point: `backend/app/main.py`
-- Verification endpoint: `backend/app/api/v1/verify.py`
-- Core verification logic: `backend/app/services/logic_engine.py`
-- Data models: `backend/app/models/db_models.py`
-- Authentication/security modules: `backend/app/core/security.py`, `backend/app/api/v1/auth.py`
-- Backend test files under `backend/tests/`
-- Frontend package manifest: `frontend/package.json`
-- Frontend layout, pages, components, API client and Supabase client
-- Browser extension manifest and popup/background files
-- Docker and deployment configuration files
+The substantive files are:
 
-The dependency list declares FastAPI, SQLAlchemy, Supabase, Celery, Redis, HTTP clients, scraping libraries and monitoring packages. These declarations do not establish that the packages are installed, configured, compatible, or used by working code.
+- README.md
+- .gitignore
+- .github/workflows/backend-ci.yml
+- backend/.dockerignore
+- backend/.env.example
+- backend/Dockerfile
+- backend/app/main.py
+- backend/app/api/v1/verify.py
+- backend/app/core/config.py
+- backend/app/models/schemas.py
+- backend/app/services/llm_client.py
+- backend/app/services/logic_engine.py
+- backend/app/services/serper_client.py
+- backend/requirements.txt
+- backend/tests/test_config.py
+- backend/tests/test_health.py
+- backend/tests/test_llm_client.py
+- backend/tests/test_logic_engine.py
+- backend/tests/test_search_client.py
+- backend/tests/test_verify.py
+- docs/CASE_STUDY.md
+- docs/MVP_HANDOFF.md
+- docs/REPOSITORY_AUDIT.md
 
-## Findings
+The 76 empty files include most frontend pages/components/configuration, the Chrome extension, database/auth/history/reporting scaffolds, scraper/retrieval placeholders, rate-limiter placeholders, migrations, deployment documentation and several test placeholders. Empty placeholders are not evidence that those features exist.
 
-### Critical: no runnable application
+## Implemented backend foundation
 
-The backend entry point, frontend package manifest and main UI entry point are empty. The repository cannot currently be installed, built, started or meaningfully exercised as an application from the committed files.
+The non-empty backend source currently provides:
 
-### Critical: verification workflow is not implemented
+- Python 3.12 + FastAPI application.
+- Environment-backed settings and explicit CORS-origin validation.
+- Root, liveness and versioned health endpoints.
+- A POST claim-verification endpoint.
+- Pydantic request and response schemas.
+- Serper search-result snippet discovery with bounded results, HTTP timeouts and basic URL validation.
+- Anthropic structured assessment with bounded timeouts and retries.
+- Checks that model-referenced URLs exactly match URLs returned by the search provider.
+- Conservative verdict safeguards, including a minimum distinct-hostname heuristic for directional verdicts and requirements for mixed evidence.
+- Explicit insufficient-evidence responses and limitations.
+- A non-root backend Docker image.
+- A GitHub Actions workflow that runs backend unit tests and builds the backend container.
 
-There is no executable verification pipeline, source discovery, evidence extraction, claim comparison, verdict generation or provenance handling in the current tracked source.
+The existing backend is worth preserving and incrementally improving. It should not be rewritten merely for novelty.
 
-### Critical: authentication and data protection are unimplemented
+## Verified history and current confidence
 
-Authentication, session handling, authorization, persistence and access-control modules are empty. There is no basis to claim user accounts or protected user data are functioning.
+Pull request #3, “Build initial FastAPI backend foundation”, is merged into main. Its description records GitHub Actions run #58 as passing, with 19 backend tests and a Docker image build. Provider interactions in those tests used deterministic mocks. The documentation explicitly says live Serper and Anthropic requests were not tested with real credentials.
 
-### High: browser extension is only a placeholder
+This audit has inspected the committed source and GitHub history. It has not independently rerun the test suite in a local checkout during this phase. The historical CI result must not be represented as a fresh test run.
 
-The extension manifest and its popup/background implementation are empty. The extension cannot be installed or used as a working browser extension in its current state.
+## Critical product gaps
 
-### High: tests are placeholders
+### 1. No functional frontend
 
-The tracked backend test files are zero bytes. No application tests can be run against the current implementation.
+The frontend package manifest, layout, stylesheet, pages, components, API client and configuration are empty. The only page entry point is a one-byte placeholder. There is no usable homepage, shared search/link input, result view, responsive UI or frontend integration.
 
-### High: deployment is not configured
+### 2. Search-snippet-only assessment
 
-The deployment guide, Dockerfiles and Compose files are empty. No reproducible deployment process is present.
+The current flow asks the model to assess search-result snippets. Snippets can omit context or distort meaning. Full-source retrieval and source-passage extraction are required before Qundar can make stronger evidence-backed assessments.
 
-### Security and privacy risks to address before real user data
+### 3. No URL or social-content intake
 
-These are design risks to address during implementation, not confirmed vulnerabilities in a running service:
+There is no endpoint or workflow for a user to submit a URL and have its accessible article/post content retrieved, contextualised and checked. Public social links may be inaccessible due to platform restrictions; the product must communicate that limitation and provide a pasted-text fallback.
 
-- Validate and constrain submitted URLs and defend server-side fetches against SSRF, redirects to private networks and unsafe schemes.
-- Treat scraped pages, documents and model outputs as untrusted input.
-- Keep API keys and service credentials out of source control; use managed secrets in deployment.
-- Enforce server-side authentication, authorization and per-user data ownership.
-- Add abuse controls, rate limits, request size limits, timeouts and resource budgets.
-- Define data retention, deletion, logging and privacy practices for submitted claims and browsing activity.
-- Preserve source URLs, timestamps, excerpts and provenance; distinguish evidence from model-generated interpretation.
-- Avoid presenting a confidence score or verdict as proof of truth. Make uncertainty and source limitations visible.
+### 4. No atomic claim extraction
 
-## Validation performed
+The current endpoint accepts one claim string. It does not identify multiple factual claims in an article or post, separate opinions/predictions, or investigate each checkable claim independently.
 
-- Inspected repository metadata and the recursive `main` tree.
-- Confirmed the cleanup PR #1 is merged.
-- Inspected the README and backend dependency declarations.
-- Confirmed that key application, test, extension and deployment files are empty.
+### 5. Weak source-independence heuristic
 
-## Validation not possible
+The current code treats distinct hostnames as a source-diversity signal. Different hostnames do not prove independent reporting or ownership. Qundar needs content fingerprints, canonicalisation and source relationship analysis for duplicates, syndication and shared origins.
 
-- No install, build, lint, type-check or automated test run was possible from the committed source because the package manifest and application entry points are empty.
-- No live endpoint, authentication flow, database, browser extension or deployment could be tested.
-- No claim is made that the product works.
+### 6. No public abuse controls
 
-## Recommended implementation sequence
+The verification endpoint currently has no authentication or rate limiting. CORS is not access control. Before public exposure, Qundar needs request limits, abuse protection, provider-cost budgets, concurrency/timeouts and a deliberate access policy.
 
-1. Confirm the intended first MVP scope and supported claim/source types.
-2. Establish a minimal backend and frontend that install, start and have a repeatable local development workflow.
-3. Implement a narrow verification pipeline with explicit evidence provenance and uncertainty handling.
-4. Add persistence and authentication only with server-side ownership checks and a clear privacy model.
-5. Add URL-fetch protections, input validation, timeouts, rate limits and secret management before exposing public endpoints.
-6. Build the user interface around the verified response contract.
-7. Add meaningful unit, integration and end-to-end tests, including abuse and failure cases.
-8. Implement the browser extension only after the web verification flow and API contract are stable.
-9. Add deployment configuration, CI checks, monitoring and operational documentation.
-10. Re-audit the actual implementation before describing it as a functioning MVP.
+### 7. No persistence/privacy model
 
-## Portfolio wording
+There is no database, account system, history or retention/deletion policy. Mandatory accounts are not required for a basic one-off investigation. Persistence should only be added with an explicit privacy and retention design.
 
-Use wording such as:
+### 8. No end-to-end or deployment readiness
 
-> Qundar is an early-stage claim-verification product concept exploring multi-source evidence discovery, source provenance and a browser-based verification workflow. The repository currently contains an architectural scaffold; the core application, verification pipeline and browser extension remain to be implemented.
+No functional frontend, real provider smoke tests, end-to-end workflows, load tests, production monitoring or verified deployment process is present. The root and backend Compose files and deployment guide are empty.
 
-Do not describe Qundar as deployed, production-ready, actively verifying claims, or serving users.
+## Security and integrity requirements
+
+- Treat all user input, URLs, fetched content and model output as untrusted.
+- Implement SSRF-resistant URL retrieval before fetching user-submitted URLs or search results: validate schemes, resolve and block non-public IPs, defend against DNS rebinding, revalidate redirects, restrict ports, timeouts, response size and content type.
+- Do not bypass authentication, private-account restrictions, paywalls or platform access controls.
+- Respect platform terms, robots policies, privacy and copyright constraints.
+- Protect against prompt injection by treating retrieved material as data, not instructions.
+- Validate that every cited source was actually retrieved or directly inspected.
+- Do not invent citations, publication dates, quotations or evidence.
+- Distinguish primary evidence, secondary reporting, repeated/syndicated content and model interpretation.
+- Do not infer source independence from hostname alone.
+- Do not treat absence of evidence as proof of falsity.
+- Do not display confidence as a calibrated probability without a tested calibration method.
+- Keep secrets out of source control and logs.
+- Do not enable paid services, spend money or deploy without explicit authorisation.
+
+## Brand preservation
+
+The product name remains **Qundar**. The user explicitly requires that the existing slogan, logo and colour palette remain unchanged.
+
+The currently inspected tracked repository does not contain a usable logo asset, a confirmed slogan or non-empty frontend colour tokens. Frontend icon/image placeholders are zero-byte files. This audit therefore locks the existing brand identity against modification; it does not invent replacements. Do not substitute the previously suggested “Know what's true. Understand why.” headline for the existing slogan, and do not import another project's colour palette. Any original brand assets/tokens located or supplied later must be used unchanged.
+
+## Architecture decision
+
+Use a small modular monolith, not premature microservices.
+
+- Frontend: Next.js App Router + TypeScript, consistent with the planned repository structure.
+- Backend: Python 3.12 + FastAPI + Pydantic.
+- One investigation orchestrator handles both search and URL submissions.
+- Provider adapters keep search and language-model vendors replaceable.
+- Retrieval is a dedicated, security-critical component.
+- Claim extraction, source normalisation, deduplication, evidence assessment, reasoning and reporting have explicit service boundaries.
+- Keep the existing Serper and Anthropic adapters where they remain useful, but make provider use configurable and budgeted.
+- Defer Redis, Celery, database, accounts and browser extension until an implemented requirement justifies them.
+- Do not expose the service publicly until the appropriate request, cost and URL-fetch controls are in place.
+
+The detailed target design, conceptual contracts, retrieval security requirements, verdict semantics and phase acceptance gates are documented in docs/PRODUCT_ARCHITECTURE.md.
+
+## Phase 1 completion criteria
+
+- Inspected repository tree and all substantive source/documentation files.
+- Distinguished implemented backend code from empty scaffolding.
+- Recorded verified historical test evidence without claiming a fresh test run.
+- Defined the agreed search and pasted-link product experience.
+- Defined the common investigation lifecycle and evidence integrity rules.
+- Documented architecture, service boundaries, security requirements and deferred scope.
+- Locked the existing name, slogan, logo and colours against modification.
+- Established the working branch without changing main.
+
+## Validation not performed in this audit
+
+- No local test suite was rerun.
+- No live Serper or Anthropic request was made.
+- No frontend build or browser test was possible because the frontend is empty.
+- No database, authentication, social-platform retrieval, deployment or production security test was performed.
+
+## Next phase
+
+Phase 2 will establish the backend contracts and modular foundation for a unified investigation workflow. It must preserve existing verified behaviour while introducing explicit request validation, orchestration boundaries, safe error handling and resource budgets. URL fetching itself must not be enabled until the SSRF protections are implemented and tested in the appropriate retrieval phase.
