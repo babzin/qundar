@@ -59,6 +59,8 @@ def looks_like_url(value: str) -> bool:
 
 def validate_http_url(value: str) -> str:
     candidate = value.strip()
+    if len(candidate) > 2048:
+        raise ValueError("URLs must be no longer than 2048 characters.")
     if any(character.isspace() or ord(character) < 32 or ord(character) == 127 for character in candidate) or chr(92) in candidate:
         raise ValueError("URLs cannot contain whitespace, control characters or backslashes.")
     if candidate.lower().startswith("www."):
