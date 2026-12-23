@@ -1,9 +1,16 @@
-from fastapi import FastAPI
+import logging
+from uuid import uuid4
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.verify import router as verify_router
 from app.core.config import get_settings
 
+logger = logging.getLogger(__name__)
 settings = get_settings()
 
 is_production = settings.environment.lower() == "production"
@@ -16,6 +23,93 @@ app = FastAPI(
     redoc_url=None if is_production else "/redoc",
     openapi_url=None if is_production else "/openapi.json",
 )
+
+
+@app.middleware("http")
+async def add_request_context(request: Request, call_next):
+    """Attach a server-generated request ID and baseline browser protections."""
+    request_id = uuid4().hex
+    request.state.request_id = request_id
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if is_production:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
+
+
+def _request_id(request: Request) -> str:
+    return getattr(request.state, "request_id", "unavailable")
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    # Do not echo submitted values: they may contain private text or URLs.
+    details = [
+        {
+            "location": ".".join(str(part) for part in error.get("loc", [])),
+            "message": str(error.get("msg", "Invalid value.")),
+            "type": str(error.get("type", "value_error")),
+        }
+        for error in exc.errors()
+    ]
+    request_id = _request_id(request)
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "invalid_request",
+                "message": "Request validation failed.",
+                "details": details,
+            },
+            "request_id": request_id,
+        },
+    )
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error_handler(
+    request: Request, exc: StarletteHTTPException
+) -> JSONResponse:
+    message = exc.detail if isinstance(exc.detail, str) else "Request could not be completed."
+    request_id = _request_id(request)
+    return JSONResponse(
+        status_code=exc.status_code,
+        headers=exc.headers,
+        content={
+            "error": {
+                "code": "http_error",
+                "message": message,
+                "details": None,
+            },
+            "request_id": request_id,
+        },
+    )
+
+
+@app.exception_handler(Exception)
+async def unexpected_error_handler(
+    request: Request, exc: Exception
+) -> JSONResponse:
+    request_id = _request_id(request)
+    logger.exception("Unhandled request failure; request_id=%s", request_id)
+    return JSONResponse(
+        status_code=500,
+        content={
+            "error": {
+                "code": "internal_error",
+                "message": "An unexpected error occurred. Please try again later.",
+                "details": None,
+            },
+            "request_id": request_id,
+        },
+    )
+
 
 if settings.allowed_origins:
     app.add_middleware(
