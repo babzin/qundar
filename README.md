@@ -11,9 +11,9 @@ Qundar has two equally important ways to start an investigation:
 1. **Search:** enter a question or factual claim.
 2. **Paste a link:** submit a URL to an article, website or public social-media post found online.
 
-Both paths should enter the same investigation pipeline. Qundar should retrieve accessible context, identify individual checkable claims, search for supporting and contradicting evidence, assess source provenance and independence, and explain the findings in plain language.
+Both paths enter the same investigation pipeline. Qundar retrieves accessible context, identifies individual checkable claims, searches for supporting and contradicting evidence, assesses source provenance and explains the findings in plain language.
 
-Public URLs are not always accessible to automated retrieval. Private, deleted, login-gated, blocked or unsupported content must be identified honestly. Users can provide relevant text as a fallback. Qundar must never claim to have inspected content it could not access.
+Public URLs are not always accessible to automated retrieval. Private, deleted, login-gated, blocked or unsupported content is identified honestly. Users can provide relevant text as a fallback. Qundar must never claim to have inspected content it could not access.
 
 ## Product principles
 
@@ -29,34 +29,62 @@ Public URLs are not always accessible to automated retrieval. Private, deleted, 
 
 ## Repository layout
 
-- backend/: Python FastAPI application and current verification services
-- frontend/: planned Next.js application; currently an unimplemented scaffold
-- chrome-extension/: deferred browser-extension scaffold
-- docs/PRODUCT_ARCHITECTURE.md: agreed product and technical architecture
-- docs/REPOSITORY_AUDIT.md: current repository inventory and findings
-- docs/MVP_HANDOFF.md: implementation boundary, security requirements and phase plan
+- `backend/`: Python FastAPI application, investigation orchestrator, retrieval, research, evidence and reasoning services.
+- `frontend/`: minimal Next.js application and browser acceptance tests.
+- `docs/PRODUCT_ARCHITECTURE.md`: product and technical architecture.
+- `docs/SECURITY.md`: security controls, deployment limitations and launch checklist.
+- `docs/MVP_HANDOFF.md`: implementation status, acceptance evidence and remaining blockers.
+- `chrome-extension/`: deferred; not part of the initial MVP.
 
 ## Current implementation status
 
-Qundar now has a working backend investigation workflow and a minimal Next.js frontend:
+The development branch now contains the full testable MVP workflow:
 
 - Search questions and factual claims.
 - Paste public website and social-media links for retrieval and claim extraction where content is accessible.
 - Paste text as a fallback for inaccessible links.
-- Retrieve source content safely, with public-only DNS resolution, redirect validation, robots.txt enforcement, timeouts and response-size limits.
-- Assess supporting, contradicting and contextual evidence; detect repeated content; validate exact source quotations.
-- Produce conservative claim verdicts or cited question answers, with explicit uncertainty and limitations.
-- View source metadata, exact evidence passages, duplicate notices and inaccessible-source states.
-- Use a responsive single-screen interface with loading, error, partial and insufficient-evidence states.
+- Safely retrieve public source content with DNS/IP checks, redirect revalidation, robots.txt handling, bounded timeouts and response limits.
+- Extract individual claims from submitted text and accessible articles/posts.
+- Search for relevant sources and assess supporting, contradicting and contextual evidence.
+- Detect exact and near-duplicate content and avoid treating repeated reporting as independent confirmation.
+- Validate source attribution and exact evidence quotations.
+- Produce conservative, nuanced verdicts or cited plain-language answers.
+- Display source metadata, evidence passages, retrieval limitations, uncertainty and inaccessible-source states.
+- Provide a responsive one-screen interface with loading, error, partial and insufficient-evidence states.
+- Enforce request-size limits, per-client rate limits, concurrency limits and per-investigation source/time budgets.
+- Build non-root backend and frontend Docker images.
 
-The frontend lives in `frontend/`. See [frontend setup](frontend/README.md) for local development and API configuration.
+GitHub Actions run [#231](https://github.com/babzin/qundar/actions/runs/51464214852) passed:
+- 109 backend tests and 9 subtests.
+- Python dependency audit.
+- Frontend npm dependency audit.
+- Frontend TypeScript type-check.
+- Frontend production build.
+- Six Playwright browser end-to-end tests, including mobile overflow and inaccessible social-link fallback.
+- Backend and frontend Docker image builds.
 
-GitHub Actions run #92 passed 100 backend tests, backend and frontend Docker builds, frontend TypeScript type-checking and frontend production build: https://github.com/babzin/qundar/actions/runs/51460769272
+## Security, privacy and remaining limitations
 
-Live provider integration, verdict calibration against labelled real-world cases, browser end-to-end tests, authentication, rate limiting, persistence, monitoring and deployment remain outstanding.
+- The initial MVP is anonymous; accounts, authentication, persistent history and a database are intentionally deferred.
+- The in-memory rate limiter and concurrency semaphore are process-local. The initial deployment must use one API worker/replica until a shared limiter or trusted edge rate limiting is configured.
+- Live Serper and Anthropic requests have not been tested with real credentials. Provider model availability and actual spend controls still need a credentialed smoke test.
+- Verdict rules have not been calibrated against a labelled real-world evaluation dataset.
+- Source independence is not established by hostname or content grouping alone.
+- No external penetration test or independent security audit has been completed.
+- Qundar has not been deployed.
 
-The tracked repository still has no usable original Qundar logo, confirmed slogan or brand colour tokens. No replacement logo or slogan was created and no brand palette was invented. The frontend currently uses system colours and displays the product name as plain text; original brand assets must be integrated verbatim when supplied.
+See [Security and launch requirements](docs/SECURITY.md) and the [MVP handoff](docs/MVP_HANDOFF.md).
 
-**Qundar is not yet a complete or production-ready product.** Do not expose the unauthenticated API publicly until phase 8 security and abuse controls and phase 9 deployment acceptance are complete. Do not submit confidential information to configured external providers.
+## Brand preservation
 
+The product name remains Qundar. No slogan or logo was created, replaced or rewritten, and no brand palette was invented. The tracked repository does not contain a usable original Qundar logo, confirmed slogan or colour tokens. The frontend therefore uses browser/system colours and displays the product name as text only; original brand assets must be integrated verbatim when their source files and values are available. Existing favicon/logo placeholders were left untouched.
 
+**Qundar is not yet production-ready or publicly deployed.** Phase 9—deployment preparation and final production acceptance—remains.
+
+## Local development
+
+See [frontend setup](frontend/README.md) for web development. Backend setup and environment variables are documented in `backend/.env.example` and `docs/SECURITY.md`.
+
+## Author
+
+**Babs Ahmed** · [GitHub](https://github.com/babzin) · [LinkedIn](https://www.linkedin.com/in/babs-ahmed-581b5a270) · [X](https://x.com/Saintbabz)
