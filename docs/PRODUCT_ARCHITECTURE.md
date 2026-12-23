@@ -1,6 +1,6 @@
 # Qundar product and technical architecture
 
-**Status:** Phases 1–7 implemented on the development branch  
+**Status:** Phases 1–8 implemented on the development branch  
 **Repository:** https://github.com/babzin/qundar  
 **Implementation branch:** feat/production-mvp-hardening  
 **Product name:** Qundar
@@ -291,3 +291,14 @@ Question answers and claim reports only reference source IDs present in the evid
 The Next.js frontend is intentionally one-screen and task-focused: a single search/link input, an optional pasted-text fallback, one investigation action, and a structured evidence result. It presents question answers, claim verdicts, exact source passages, source metadata and limitations without introducing accounts, history, dashboards or social features.
 
 The interface uses system/browser colours and plain product-name text only. The repository has no usable original Qundar logo, confirmed slogan or brand tokens; no replacement branding was created. Existing logo/favicon placeholders were left untouched. Original owner-provided assets and palette values must be reused verbatim when made available.
+
+
+## Phase 8 implementation notes — integration, security and QA
+
+The expensive API routers share a bounded in-memory sliding-window limiter: 10 requests per client peer per minute across expensive routes, with a stricter 5-per-minute bucket for complete investigations. A shared in-process semaphore caps expensive work at three concurrent requests. Request bodies are capped at 600 KB, and the API applies a 180-second investigation deadline plus claim/source budgets.
+
+The initial limiter and semaphore are process-local. The backend container explicitly runs one Uvicorn worker; horizontal scaling requires a shared limiter or trusted edge controls. The application does not trust arbitrary forwarded client-IP headers.
+
+The API adds request IDs, no-store response headers and baseline security headers. The frontend adds a Content Security Policy and browser security headers. CI runs Python and npm dependency audits, 109 backend tests, six Playwright browser tests and both container builds. Run #231 is the acceptance record.
+
+No live provider smoke test, external penetration test or labelled real-world verdict calibration has been completed. Those remain launch blockers, not claims of completed verification.
