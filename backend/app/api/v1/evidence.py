@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.core.config import get_settings
+from app.core.security import acquire_investigation_slot, enforce_rate_limit
 from app.models.evidence import EvidenceAnalysisRequest, EvidenceIntelligenceReport
 from app.services.evidence_assessor import AnthropicEvidenceAssessor
 from app.services.evidence_intelligence import EvidenceIntelligenceService
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(enforce_rate_limit), Depends(acquire_investigation_slot)])
 
 
 def get_evidence_intelligence_service() -> EvidenceIntelligenceService:
