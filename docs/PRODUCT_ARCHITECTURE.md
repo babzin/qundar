@@ -266,3 +266,12 @@ Source retrieval uses a public-only DNS resolver and passes validated resolved a
 The retriever consults robots.txt before fetching a page: explicit disallow rules are honoured, inaccessible robots policies fail closed, and a missing robots file is treated as no published policy. It extracts HTML, XHTML and plain text, records source metadata, a content hash, platform classification and explicit limitations.
 
 Public social URLs may yield full visible text, metadata-only content or an inaccessible result. Metadata-only retrieval must never be presented as a full post or video transcript. PDF, image, video and transcript extraction remain deferred. Search research retrieves a bounded number of Serper candidates concurrently and keeps snippets separate from retrieved page content. Failed retrievals remain explicitly inaccessible.
+
+
+## Phase 5 implementation notes
+
+The evidence-intelligence layer groups exact duplicates and high-similarity long-form content using content hashes and five-word-shingle SimHash. It reports shared canonical URLs separately and does not treat hostname diversity or content-group counts as proof of independent reporting. Repeated copies are not assessed twice.
+
+For each accessible source, the evidence assessor returns a source stance, model-assessed source role, relevance, methodology status, concise rationale and candidate passages. Every candidate quotation is checked against the exact source text supplied to the model; invalid quotations are discarded. A supporting, contradicting or contextual stance without a valid passage is not accepted as usable evidence.
+
+Reports include publication age, retrieval/extraction limitations, duplicate relationships and explicit provider-error/inaccessible states. Metadata-only content remains visibly limited. The evidence-intelligence API does not produce an overall verdict, and source independence remains unestablished; those constraints are carried into phase 6.
