@@ -46,11 +46,15 @@ The repository contains an initial FastAPI backend foundation:
 - Validation that model-referenced URLs were actually returned by search.
 - Conservative verdict safeguards and insufficient-evidence responses.
 - Bounded provider request timeouts and Anthropic retry settings.
+- Standard API error envelopes that avoid echoing submitted values.
+- Server-generated request IDs and baseline security response headers.
+- Validated configuration for request, source and provider resource budgets.
+- Provider interfaces that keep the verification logic independent of concrete vendor clients.
 - A non-root Docker image and a GitHub Actions workflow that runs backend tests and builds the container.
 
-The current verification flow assesses search-result snippets, not full article contents. Different hostnames do not prove independent ownership or reporting. The frontend, URL retrieval, social-platform adapters, atomic claim extraction, source deduplication, persistence, authentication, rate limiting, end-to-end testing, deployment and monitoring are not yet implemented.
+GitHub Actions run #72 passed 24 backend tests and built the backend Docker image: https://github.com/babzin/qundar/actions/runs/51454911891
 
-Pull request #3 introduced the backend foundation and is merged into main. Its recorded GitHub Actions run #58 passed 19 backend tests and built the Docker image. Provider tests used deterministic mocks; live Serper and Anthropic requests have not been verified with real credentials. This is historical CI evidence, not a fresh test run.
+The current verification flow still assesses search-result snippets, not full article contents. Different hostnames do not prove independent ownership or reporting. The frontend, URL retrieval, social-platform adapters, atomic claim extraction, source deduplication, persistence, authentication, rate limiting, end-to-end testing, deployment and monitoring are not yet implemented.
 
 **Qundar is not yet a complete or production-ready product.** The unauthenticated, un-rate-limited verification endpoint must not be exposed publicly. Claims and retrieved snippets are sent to the configured Serper and Anthropic providers; do not submit confidential information.
 
@@ -62,8 +66,8 @@ The existing Qundar name, slogan, logo and colour palette are to remain unchange
 
 The rebuild is organised into nine phases:
 
-1. Repository audit and architecture.
-2. Core backend foundation.
+1. Repository audit and architecture — complete.
+2. Core backend foundation — complete.
 3. Input and claim extraction.
 4. Research and source retrieval.
 5. Evidence intelligence.
