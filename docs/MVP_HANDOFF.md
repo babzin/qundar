@@ -1,7 +1,7 @@
 # Qundar MVP handoff
 
 **Working branch:** `feat/production-mvp-hardening`  
-**Current state:** Phases 1–8 complete. Phase 9 remains.  
+**Current state:** All nine code-side phases are complete on the development branch. Production acceptance remains blocked; Qundar is not deployed.  
 **Merge/deployment:** Not merged to `main`; not deployed.
 
 ## Product definition
@@ -23,7 +23,7 @@ The initial product deliberately has no mandatory accounts, social features, ela
 
 ## Phase 8 acceptance evidence
 
-GitHub Actions run [#231](https://github.com/babzin/qundar/actions/runs/51464214852) passed:
+GitHub Actions run [#231](https://github.com/babzin/qundar/actions/runs/51465800041) passed:
 - 109 backend tests and 9 subtests.
 - Python dependency audit and npm dependency audit.
 - Frontend type-check and production build.
@@ -64,15 +64,24 @@ The limiter and semaphore are process-local and reset on restart. The backend Do
 - No deployment or production monitoring.
 - The repository has no usable original Qundar logo, confirmed slogan or colour tokens. No replacement branding was invented; the frontend uses system colours and plain product-name text. The existing logo/favicon placeholders remain untouched.
 
-## Phase 9 — remaining work
+## Phase 9 — deployment preparation completed
 
-- Finish repository cleanup without deleting owner branding or working modules.
-- Finalise environment configuration and remove stale provider defaults.
-- Add Docker Compose and production deployment/runbook documentation.
-- Add liveness/readiness checks and verify container startup/shutdown behaviour.
-- Validate production CORS, HTTPS, proxy trust, single-worker rate-limit assumptions and secret handling.
-- Run final acceptance checks and a credentialed provider smoke test if the owner supplies valid provider credentials.
-- Do not claim production readiness until these checks pass.
+Completed on the development branch:
+- Removed unused empty backend, frontend and browser-extension scaffolding while retaining Python package markers and all original public logo/favicon/icon placeholders.
+- Added root environment template and local Docker Compose stack, binding services to loopback only.
+- Added backend liveness and configuration-readiness endpoints.
+- Added deployment guide and production acceptance checklist.
+- Added Docker ignore files to prevent local environment files and build artifacts entering images.
+- Hardened container runtime settings and validated Compose configuration in CI.
+
+Production acceptance is still outstanding:
+- The owner must provide valid Serper and Anthropic credentials and confirm a model available to their account.
+- A credentialed live-provider smoke test is required; none has been performed.
+- A hosting/deployment target and its secret/HTTPS/proxy configuration must be selected.
+- A deployment-specific security review and labelled real-world verdict evaluation remain necessary.
+- The in-memory limiter is suitable only for the initial single-worker/single-replica setup; horizontal scaling needs shared rate limiting or trusted edge controls.
+
+Do not describe the current state as production-ready until these acceptance checks have evidence.
 
 ## Operating constraints
 
